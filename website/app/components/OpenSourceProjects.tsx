@@ -43,7 +43,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                                 {project.title}
                             </strong>
                             <div
-                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:font-light"
+                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-2"
                                 dangerouslySetInnerHTML={{
                                     __html: project.descriptionHtml,
                                 }}

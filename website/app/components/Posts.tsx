@@ -23,48 +23,43 @@ export default function Posts({ posts }: Props) {
                         'shadow-lg hover:shadow-primary/30 dark:hover:shadow-primary/10',
                     ])}
                 >
-                    <div className="relative overflow-hidden">
-                        <Link
-                            to={`/blog/${post.slug}`}
-                            className="flex flex-col items-center gap-3 p-4 no-underline md:flex-row md:gap-6"
-                        >
-                            {post.image && (
-                                <div className="w-full md:w-1/3">
-                                    <img
-                                        className="mx-auto my-0 h-auto w-full max-w-[150px] overflow-hidden rounded border-2 border-ring/60"
-                                        src={post.image.src}
-                                        width={post.image.width}
-                                        height={post.image.height}
-                                        alt=""
-                                        loading="lazy"
-                                    />
-                                </div>
-                            )}
-                            <div className="flex w-full flex-col gap-2 md:w-2/3">
-                                <time className="text-xs font-bold text-primary">
-                                    {calendarDate(post.publishedAt)}
-                                </time>
-                                <strong className="block font-serif text-xl">
-                                    {post.title}
-                                </strong>
-                                <p className="my-0 text-sm font-light">
-                                    {post.description}
-                                </p>
-                                {post.categories.length > 0 && (
-                                    <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-                                        {post.categories.map(category => (
-                                            <li
-                                                key={category}
-                                                className="mx-0 border bg-card/60 px-2 py-1 text-xs font-medium text-primary"
-                                            >
-                                                {category}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-                        </Link>
-                    </div>
+                    {/* flow-root contains the floated image when the text is shorter than it */}
+                    <Link
+                        to={`/blog/${post.slug}`}
+                        className="flow-root p-4 no-underline"
+                    >
+                        {post.image && (
+                            <img
+                                className="float-left my-0 mb-2 mr-6 h-auto w-[150px] rounded border-2 border-ring/60"
+                                src={post.image.src}
+                                width={post.image.width}
+                                height={post.image.height}
+                                alt=""
+                                loading="lazy"
+                            />
+                        )}
+                        <time className="block text-xs font-bold text-primary">
+                            {calendarDate(post.publishedAt)}
+                        </time>
+                        <strong className="mt-2 block font-serif text-xl">
+                            {post.title}
+                        </strong>
+                        <p className="my-2 text-sm font-light">
+                            {post.description}
+                        </p>
+                        {post.categories.length > 0 && (
+                            <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                                {post.categories.map(category => (
+                                    <li
+                                        key={category}
+                                        className="mx-0 border bg-card/60 px-2 py-1 text-xs font-medium text-primary"
+                                    >
+                                        {category}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Link>
                 </li>
             ))}
         </ul>

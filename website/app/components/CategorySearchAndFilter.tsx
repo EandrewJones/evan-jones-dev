@@ -40,7 +40,7 @@ export default function CategorySearchAndFilter({
                         className={cn([
                             'w-full p-2',
                             'border bg-card',
-                            'text-secondary-foreground',
+                            'text-sm text-secondary-foreground',
                             'focus:bg-card focus:outline-none hover:border-ring/60 focus:border-ring',
                         ])}
                         type="search"

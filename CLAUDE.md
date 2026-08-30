@@ -4,85 +4,69 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-Personal site for evanjones.dev. Two independent projects with **no root package.json** — always `cd` into the one you're working on:
+Personal site for evanjones.dev. One project, in `website/` — there is **no root package.json**, so `cd website` first. It is a fully static site: React Router 8 (framework mode, `ssr: false` + prerender), React 19, Tailwind CSS 4, TypeScript. Content is markdown in `website/content/`; there is no CMS.
 
-- `website/` — Remix v2 (classic compiler, not Vite) + React 18 + Tailwind + shadcn/ui frontend. Uses **yarn** (`yarn.lock`).
-- `studio/` — Sanity v3 Content Studio that defines the content schema and edits the data the website reads. Uses **npm** (`package-lock.json`).
-
-Both talk to the same Sanity project (`vewn1j5f`, dataset `production`). The studio hardcodes those in `sanity.config.ts` / `sanity.cli.ts`; the website reads them from env vars.
+Toolchain: Node ≥ 22.22 (`.nvmrc` at the repo root — run `nvm use`) and **pnpm** (`pnpm-lock.yaml`; `packageManager` pinned in `package.json`).
 
 There are no tests and no CI config in this repo.
 
 ## Commands
 
-### website/
 ```sh
-yarn install
-yarn dev          # remix dev --manual, serves on http://localhost:3000
-yarn build        # remix build → build/ and public/build/
-yarn start        # remix-serve ./build/index.js
-yarn typecheck    # tsc --noEmit
-yarn lint         # eslint --fix over ts/tsx/js/jsx (auto-fixes in place)
-yarn format       # prettier --write app
+cd website
+pnpm install
+pnpm dev          # react-router dev → http://localhost:5173 (client-rendered; no hydration happens here)
+pnpm build        # react-router build → static site in build/client (HTML + .data per route)
+pnpm preview      # sirv build/client --single → http://localhost:3000 (the only way to see the prerendered output)
+pnpm typecheck    # react-router typegen && tsc
+pnpm lint         # eslint . (flat config, ESLint 10)
+pnpm format       # prettier --write app content
 ```
 
-Required env vars (put in `website/.env`, which is gitignored) — startup throws if any are missing:
-- `SANITY_STUDIO_PROJECT_ID`, `SANITY_STUDIO_DATASET`, `SANITY_STUDIO_URL` (defaults to `http://localhost:3333`)
-- `SANITY_STUDIO_STEGA_ENABLED` — must be the literal string `true`; `app/sanity/projectDetails.ts` throws when it is falsy, so `false` is currently not a working value.
-- `SESSION_SECRET` — for the theme cookie session (`app/sessions.server.tsx`).
-
-### studio/
-```sh
-npm install
-npm run dev              # sanity dev, serves on http://localhost:3333
-npm run build            # sanity build → dist/
-npm run deploy           # sanity deploy (hosted studio)
-npm run deploy-graphql
-```
+No env vars are required. Hydration bugs only reproduce against `pnpm build && pnpm preview`, never `pnpm dev`, because in SPA mode the dev server renders purely on the client.
 
 ## Architecture
 
-### Data flow: Sanity → Remix route → live preview
+### Static generation
 
-Every content route follows the same pattern (see `app/routes/research.tsx` or `blog.$slug.tsx`):
+`react-router.config.ts` sets `ssr: false` and a `prerender()` that returns every static route plus one `/blog/<slug>` per file in `content/posts/`. Route `loader`s therefore run **only at build time** (Node), and their results are baked into `build/client/**/index.html` and `*.data` files; the browser never runs a loader. Anything in a loader may use `node:fs`. Modules named `*.server.ts` are excluded from the client bundle by React Router.
 
-1. **Server loader** calls `loadQuery(QUERY, params)` from `~/sanity/loader.server` and returns `json({ initial, query, params, ...derived })`.
-2. **Component** calls `useQuery(query, params, { initial })` from `~/sanity/loader` to get `{ data, loading }`. The `// @ts-expect-error` on `initial` is expected — Remix's `JsonifyObject` wraps the outer object while `useQuery` wants it inside; don't try to "fix" it.
-3. Render from `data`, not from `initial` — `useQuery` is what lets Sanity's Presentation tool live-update the page.
+Prerendering visits `/about/` (trailing slash, mirroring `about/index.html`) while browsers visit `/about`. Any component that reads `useLocation().pathname` must pass it through `normalizePathname()` (`app/lib/utils.ts`) or the server and client will render differently. A server/client mismatch is fatal here: React discards the prerendered tree and re-renders from scratch, which also wipes the `dark` class the theme script set on `<html>` — so "the theme resets on this page" almost always means a hydration mismatch on that page. Debug with `pnpm build && pnpm preview` and the browser console.
 
-The Sanity plumbing in `app/sanity/`:
-- `projectDetails.ts` — reads config from `process.env` on the server and `window.ENV` in the browser. `root.tsx` injects `window.ENV` via an inline script.
-- `client.ts` — a **stega-enabled** client (`@sanity/client/stega`). Do not import it into client components unless lazy-loaded; it bloats the bundle.
-- `loader.ts` — `createQueryStore({ client: false, ssr: true })`, exports `useQuery` / `useLiveMode`. Isomorphic.
-- `loader.server.ts` — binds the stega client to the store and exports `loadQuery`. Server only.
-- `queries.ts` — all GROQ queries. `homePage` / `aboutPage` are treated as singletons via `order(_createdAt desc)[0]`.
-- `types.ts` — hand-written TS types for query results (no codegen). `SearchableDocument` is the shape `filterDocuments` requires.
+### Content pipeline (`app/lib/content.server.ts`, `app/lib/markdown.server.ts`)
 
-Visual editing: `root.tsx` lazy-loads `VisualEditing.tsx` only when `SANITY_STUDIO_STEGA_ENABLED` is set. It enables Sanity overlays only when the page is inside an iframe (i.e. the studio's Presentation tool, configured in `studio/sanity.config.ts` to preview `http://localhost:3000`) and syncs Remix navigation with the studio. `studio/presentation/locate.ts` tells the studio which URLs a document appears on.
+- `content/{home,about,blog,research,open-source}.md` — page bodies / list intros, no frontmatter. `getPage(name)`.
+- `content/posts/<slug>.md` — `getPosts()` / `getPost(slug)`. Frontmatter: `title`, `description`, `publishedAt`, `image`, `categories[]`. Sorted by `publishedAt` desc.
+- `content/research/<slug>.md` — `getResearchProjects()`. Frontmatter: `title`, `subtitle`, `authors`, `status` (`Working Paper` | `Published`), `publication`, `datePublished`, `link`, `manuscript`, `slides`, `image`, `categories[]`. Body is the card description. Sorted by `datePublished` desc.
+- `content/open-source/<slug>.md` — `getOpenSourceProjects()`. Frontmatter: `title`, `role`, `organization`, `github`, `priority`, `image`, `categories[]`. Sorted by `priority` asc, then title.
 
-### Adding a Sanity content type end-to-end
-1. `studio/schemas/<type>.ts` with `defineType`, then register it in `studio/schemas/index.ts`.
-2. Add a GROQ query to `website/app/sanity/queries.ts` and a type to `website/app/sanity/types.ts`.
-3. Add a route (below). If the list should be searchable, make it a `SearchableDocument` (title, description, `categories[]->`) and reuse `filterDocuments` + `CategorySearchAndFilter` as in `open-source.tsx` / `research.tsx` / `blog._index.tsx`.
+Frontmatter is parsed with `gray-matter`; date-like values may arrive as `Date` objects if unquoted, which `optionalString` normalizes. `image`/`manuscript`/`slides` are absolute paths into `public/` (`/images/content/...`, `/files/...`); image dimensions are read from PNG/JPEG/GIF headers by `app/lib/image-size.server.ts` (other formats throw).
+
+`renderMarkdown()` is one unified pipeline: remark-parse → remark-gfm → remark-rehype → rehype-slug → (collect TOC) → rehype-autolink-headings (appends `a.heading-anchor` with an inline link icon) → rehype-stringify. It returns `{ html, text, toc, wordCount }`. Heading ids are GitHub-style slugs of the heading text, so `TableOfContentsInset` links (`#<id>`) and heading anchors always agree. `components/Markdown.tsx` renders the HTML via `dangerouslySetInnerHTML` and adds a delegated click handler on `a.heading-anchor` that copies the URL and shows a toast. Heading anchor styling lives at the bottom of `app/app.css`.
+
+### Routes
+
+`app/routes.ts` is an explicit route config (not file-system routing). Each route module exports `meta`, `loader`, and a default component typed with the generated `Route.*` types from `./+types/<name>` (`react-router typegen`, run by `pnpm typecheck` and the dev server; output in `.react-router/`, gitignored). Use `loaderData` (not `data`) in `meta` and components — that is the React Router 8 name.
+
+List pages (`blog`, `research`, `open-source`) share `useCategorySearch(items, tags)` (`app/hooks/`) + `CategorySearchAndFilter`, which need items shaped as `SearchableDocument` (`title`, `description`, `categories: string[]`) for `filterDocuments()`.
 
 ### Adding a top-level page
-Three places must change together:
-1. `app/routes/<name>.tsx` (Remix flat routes; nested segments use dots, e.g. `blog._index.tsx`, `blog.$slug.tsx`).
-2. `navLinks` in `app/components/layout/Navigation.tsx` (sidebar).
-3. `pathToTitleMap` in `app/components/layout/BreadcrumbHeader.tsx` (page `<h1>`; hard-coded by pathname).
+1. Route module in `app/routes/` and an entry in `app/routes.ts`.
+2. Entry in `navLinks` in `app/lib/navigation.ts`. `BreadcrumbHeader` derives the page `<h1>` from `navLinks`, so there is no separate title map.
+3. If it has a markdown body, add `content/<name>.md` and extend the `getPage` name union.
 
 ### Layout & theming
-- `root.tsx` wraps every route in `Layout` (fixed `Header`, fixed left `Sidebar` with `Navigation`, and a `<main>` that renders `BreadcrumbHeader` + the route). The body carries Tailwind `prose` classes, so route markup is styled by `@tailwindcss/typography` by default.
-- Routes render their right-hand column by including `<Aside>` as a sibling of the main content; `Aside` is `position: fixed` and only visible at `xl`+.
-- Dark mode uses `remix-themes` (class-based, `darkMode: ["class"]`). Theme is stored in a signed cookie session; `app/routes/action.set-theme.ts` is the toggle endpoint and `ModeToggle.tsx` calls it. In production the cookie domain is hard-coded to `evanjones.dev`.
-- shadcn/ui components live in `app/components/ui/` (config in `components.json`, aliases `~/components`, `~/lib/utils`). `cn()` in `app/lib/utils.ts` is the clsx + tailwind-merge helper.
-
-### Rich text
-Sanity `blockContent` (styles `normal`/`h1`–`h4`/`blockquote`, bullet lists, `strong`/`em`, `link` annotation, inline images) is rendered by `app/components/CustomPortableText.tsx`, which supplies custom image and heading components. Headings get `id="h<_key>"` and a copy-link button. `blog.$slug.tsx` derives the table of contents and reading time server-side by scanning body blocks whose `style` starts with `h`; keep `TableOfContentsInset.tsx` anchor hrefs and `CustomPortableText` heading ids in sync if you touch either.
+- `root.tsx` exports React Router's document `Layout`, which wraps routes in `components/layout/Layout` (fixed `Header`, fixed left `Sidebar`, `<main>` with `BreadcrumbHeader` + route). Routes render their right-hand column by including `<Aside>` as a sibling of the main content; `Aside` is fixed-position and `xl`+ only.
+- `<body>` carries Tailwind `prose` classes, so markdown output is styled by `@tailwindcss/typography`. UI regions (`Navigation`, `Aside`) opt out with `not-prose`; without it, prose `li`/`p` margins leak into components (in Tailwind 4 the plugin's `:where()` rules beat `m-0`).
+- Dark mode has no React state. `app/lib/theme.ts` exports an inline script (injected in `<head>` by `root.tsx`) that sets `.dark` on `<html>` before paint from `localStorage.theme`, falling back to `prefers-color-scheme`, and a `toggleTheme()` that flips the class and persists it. `<html>` has `suppressHydrationWarning` because React never owns that class. Anything theme-dependent uses `dark:` variants (e.g. `Logo` renders both PNGs with `dark:hidden` / `dark:block`).
+- Tailwind 4 config is CSS-only in `app/app.css`: raw color tokens on `:root` / `.dark`, mapped to utilities in `@theme inline` (shadcn-style), `@custom-variant dark`, `@plugin '@tailwindcss/typography'`, `tw-animate-css` for Radix animations. `max-w-8xl` comes from `--container-8xl`.
+- Transitions never animate colors, so a theme switch is instant everywhere: cards use `transition-[transform,box-shadow] duration-300`, the mode toggle icons `transition-transform`, tags `transition-opacity`. Don't add `transition-all` or `transition-colors`.
+- shadcn/ui-derived components live in `app/components/ui/` (`button`, `separator`, `navigation-menu`, `tag`, `toast`, `toaster`, `use-toast`). Sidebar links are Radix `NavigationMenuLink asChild` around React Router `<Link>` for client-side navigation; don't pass Radix's `active` prop — its `data-[active]` style paints a grey block over the row highlight. Brand icons (GitHub, LinkedIn, X) are inline SVGs in `components/brand/BrandIcons.tsx` because lucide dropped brand icons.
 
 ## Conventions
 
-- Path alias `~/` → `website/app/` (tsconfig + eslint import resolver).
-- website Prettier: 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols. studio Prettier (in its package.json): 2-space, no semicolons, single quotes, `bracketSpacing: false`.
-- Commit messages follow Conventional Commits with a scope, e.g. `feat(research-page): ...`, `build(deps): ...`, `chore(deno): ...`.
-- `studio/` still carries the template name "Next Level Ops" (`package.json` name, `sanity.config.ts` title); it is this site's studio, not a separate project.
+- Path alias `~/` → `website/app/`. `tsconfig` has `verbatimModuleSyntax`, so type-only imports must use `import type`.
+- Prettier (`website/.prettierrc`): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols.
+- ESLint 10 flat config uses `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` only; `eslint-plugin-react` and `eslint-plugin-jsx-a11y` are omitted because their peer ranges stop at ESLint 9.
+- Commit messages follow Conventional Commits with a scope, e.g. `feat(content): ...`, `fix(blog): ...`, `build(deps): ...`.
+- Deploy target is the `build/client` directory on any static host; configure the host to serve `__spa-fallback.html` (or a 404 page) for unknown paths.

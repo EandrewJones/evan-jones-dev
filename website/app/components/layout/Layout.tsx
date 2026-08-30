@@ -1,11 +1,9 @@
-import React from 'react'
+import type { ReactNode } from 'react'
+import BreadcrumbHeader from './BreadcrumbHeader'
 import { Header } from './Header'
 import Sidebar from './Sidebar'
-import BreadcrumbHeader from './BreadcrumbHeader'
 
-type Props = object
-
-export default function Layout({ children }: React.PropsWithChildren<Props>) {
+export default function Layout({ children }: { children: ReactNode }) {
     return (
         <div>
             <Header />

@@ -1,6 +1,6 @@
-import { cn } from '~/lib/utils'
 import { Logo } from '~/components/brand/Logo'
 import { ModeToggle } from '~/components/brand/ModeToggle'
+import { cn } from '~/lib/utils'
 
 export function Header() {
     return (
@@ -8,8 +8,7 @@ export function Header() {
             className={cn([
                 'fixed top-0 w-full h-[72px] z-30',
                 'bg-background lg:bg-transparent backdrop-blur-md',
-                // "transition-all duration-300",
-                'border-b border-primary-outline',
+                'border-b',
             ])}
         >
             <div className="mx-auto h-full max-w-8xl">

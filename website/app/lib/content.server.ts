@@ -1,0 +1,175 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import matter from 'gray-matter'
+import { imageSize } from '~/lib/image-size.server'
+import { renderMarkdown } from '~/lib/markdown.server'
+import type {
+    ImageMeta,
+    OpenSourceProject,
+    Page,
+    Post,
+    PostSummary,
+    ResearchProject,
+} from '~/lib/types'
+
+const CONTENT_DIR = path.resolve('content')
+const PUBLIC_DIR = path.resolve('public')
+const WORDS_PER_MINUTE = 200
+
+type Entry = {
+    file: string
+    slug: string
+    data: Record<string, unknown>
+    body: string
+}
+
+function readEntry(file: string): Entry {
+    const { data, content } = matter(fs.readFileSync(file, 'utf8'))
+    return {
+        file: path.relative(CONTENT_DIR, file),
+        slug: path.basename(file, '.md'),
+        data,
+        body: content,
+    }
+}
+
+function readCollection(dir: string): Entry[] {
+    const full = path.join(CONTENT_DIR, dir)
+    return fs
+        .readdirSync(full)
+        .filter(file => file.endsWith('.md'))
+        .sort()
+        .map(file => readEntry(path.join(full, file)))
+}
+
+function requireString(entry: Entry, key: string): string {
+    const value = optionalString(entry, key)
+    if (!value) {
+        throw new Error(
+            `content/${entry.file}: missing required frontmatter field "${key}"`
+        )
+    }
+    return value
+}
+
+function optionalString(entry: Entry, key: string): string | undefined {
+    const value = entry.data[key]
+    // YAML parses unquoted dates (2021-08-21) as Date objects
+    if (value instanceof Date) return value.toISOString()
+    if (typeof value === 'number') return String(value)
+    return typeof value === 'string' && value ? value : undefined
+}
+
+function stringList(entry: Entry, key: string): string[] {
+    const value = entry.data[key]
+    return Array.isArray(value) ? value.map(String) : []
+}
+
+function imageMeta(src: string | undefined): ImageMeta | undefined {
+    if (!src) return undefined
+    const { width, height } = imageSize(
+        fs.readFileSync(path.join(PUBLIC_DIR, src))
+    )
+    return { src, width, height }
+}
+
+function byDateDesc(a: string, b: string) {
+    return b.localeCompare(a)
+}
+
+export async function getPage(
+    name: 'home' | 'about' | 'blog' | 'research' | 'open-source'
+): Promise<Page> {
+    const entry = readEntry(path.join(CONTENT_DIR, `${name}.md`))
+    const { html } = await renderMarkdown(entry.body)
+    return { html }
+}
+
+function toPostSummary(entry: Entry): PostSummary {
+    return {
+        slug: entry.slug,
+        title: requireString(entry, 'title'),
+        description: optionalString(entry, 'description') ?? '',
+        publishedAt: requireString(entry, 'publishedAt'),
+        image: imageMeta(optionalString(entry, 'image')),
+        categories: stringList(entry, 'categories'),
+    }
+}
+
+export function getPosts(): PostSummary[] {
+    return readCollection('posts')
+        .map(toPostSummary)
+        .sort((a, b) => byDateDesc(a.publishedAt, b.publishedAt))
+}
+
+export async function getPost(slug: string): Promise<Post | null> {
+    if (!/^[\w-]+$/.test(slug)) return null
+    const file = path.join(CONTENT_DIR, 'posts', `${slug}.md`)
+    if (!fs.existsSync(file)) return null
+
+    const entry = readEntry(file)
+    const { html, toc, wordCount } = await renderMarkdown(entry.body)
+    return {
+        ...toPostSummary(entry),
+        html,
+        toc,
+        wordCount,
+        readingTime: Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE)),
+    }
+}
+
+export async function getResearchProjects(): Promise<ResearchProject[]> {
+    const projects = await Promise.all(
+        readCollection('research').map(async entry => {
+            const { html, text } = await renderMarkdown(entry.body)
+            const status = optionalString(entry, 'status')
+            return {
+                slug: entry.slug,
+                title: requireString(entry, 'title'),
+                subtitle: optionalString(entry, 'subtitle'),
+                authors: optionalString(entry, 'authors'),
+                status: status === 'Published' ? 'Published' : 'Working Paper',
+                publication: optionalString(entry, 'publication'),
+                datePublished: requireString(entry, 'datePublished'),
+                link: optionalString(entry, 'link'),
+                manuscript: optionalString(entry, 'manuscript'),
+                slides: optionalString(entry, 'slides'),
+                image: imageMeta(optionalString(entry, 'image')),
+                categories: stringList(entry, 'categories'),
+                description: text,
+                descriptionHtml: html,
+            } satisfies ResearchProject
+        })
+    )
+    return projects.sort((a, b) =>
+        byDateDesc(a.datePublished, b.datePublished)
+    )
+}
+
+export async function getOpenSourceProjects(): Promise<OpenSourceProject[]> {
+    const projects = await Promise.all(
+        readCollection('open-source').map(async entry => {
+            const { html, text } = await renderMarkdown(entry.body)
+            return {
+                slug: entry.slug,
+                title: requireString(entry, 'title'),
+                role: optionalString(entry, 'role'),
+                organization: optionalString(entry, 'organization'),
+                github: requireString(entry, 'github'),
+                priority: Number(entry.data.priority ?? Number.MAX_SAFE_INTEGER),
+                image: imageMeta(optionalString(entry, 'image')),
+                categories: stringList(entry, 'categories'),
+                description: text,
+                descriptionHtml: html,
+            } satisfies OpenSourceProject
+        })
+    )
+    return projects.sort(
+        (a, b) => a.priority - b.priority || a.title.localeCompare(b.title)
+    )
+}
+
+/** Unique category names in order of first appearance. */
+export function collectCategories(items: { categories: string[] }[]) {
+    return Array.from(new Set(items.flatMap(item => item.categories)))
+}

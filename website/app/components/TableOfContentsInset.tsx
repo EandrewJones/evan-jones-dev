@@ -24,7 +24,7 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
                         return (
                             <a
                                 key={header._key}
-                                href={`#${header._key}`}
+                                href={`#h${header._key}`}
                                 className={cn([
                                     'h-6 leading-4 text-md',
                                     //   headerSizeToTextSize[headerSize(header.style)],

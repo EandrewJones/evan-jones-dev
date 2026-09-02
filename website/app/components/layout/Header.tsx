@@ -21,7 +21,9 @@ export function Header({ navOpen, onToggleNav }: Props) {
             <div className="mx-auto h-full max-w-8xl">
                 <div className="mx-4 h-full lg:mx-0 lg:px-8">
                     <div className="relative flex h-full items-center justify-between">
-                        <div className="flex items-center gap-2">
+                        <Logo />
+                        <div className="flex items-center gap-1">
+                            <ModeToggle />
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -39,9 +41,7 @@ export function Header({ navOpen, onToggleNav }: Props) {
                                     Toggle navigation
                                 </span>
                             </Button>
-                            <Logo />
                         </div>
-                        <ModeToggle />
                     </div>
                 </div>
             </div>

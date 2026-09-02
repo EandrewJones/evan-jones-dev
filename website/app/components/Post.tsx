@@ -7,21 +7,21 @@ export default function Post({ post }: { post: PostType }) {
     return (
         <>
             <h1 className="mb-3 font-serif">{post.title}</h1>
-            <div className="mb-8 text-sm">
-                <div className="inline-flex items-center gap-2">
-                    <Timer className="text-primary" size={15} />
+            <div className="mb-8 flex flex-col gap-1 text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Timer className="shrink-0 text-primary" size={15} />
                     <span className="font-bold text-primary">
-                        Reading time:{' '}
+                        Reading time:
                     </span>
                     <span>
                         {post.wordCount} words, {post.readingTime} min read
                     </span>
                 </div>
-                <span className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <PencilLine className="text-primary" size={15} />
-                    <span className="font-bold text-primary">Last edited: </span>
+                <div className="flex flex-wrap items-center gap-2">
+                    <PencilLine className="shrink-0 text-primary" size={15} />
+                    <span className="font-bold text-primary">Last edited:</span>
                     <time>{calendarDate(post.publishedAt)}</time>
-                </span>
+                </div>
             </div>
             {post.image && (
                 <img

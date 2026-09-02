@@ -32,7 +32,8 @@ export default function Post({ post }: { post: PostType }) {
                     alt={post.title}
                 />
             )}
-            <Markdown html={post.html} />
+            {/* mt-0 on the first block keeps it flush with the floated image */}
+            <Markdown html={post.html} className="[&>:first-child]:mt-0" />
         </>
     )
 }

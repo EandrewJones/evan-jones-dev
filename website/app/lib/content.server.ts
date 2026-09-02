@@ -108,7 +108,9 @@ export async function getPost(slug: string): Promise<Post | null> {
     if (!fs.existsSync(file)) return null
 
     const entry = readEntry(file)
-    const { html, toc, wordCount } = await renderMarkdown(entry.body)
+    const { html, toc, wordCount } = await renderMarkdown(entry.body, {
+        demoteHeadings: true,
+    })
     return {
         ...toPostSummary(entry),
         html,

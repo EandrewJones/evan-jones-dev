@@ -1,3 +1,4 @@
+import rehypeShiki from '@shikijs/rehype'
 import type { Element, Root as HastRoot } from 'hast'
 import { toString as hastToString } from 'hast-util-to-string'
 import type { Root as MdastRoot } from 'mdast'
@@ -60,6 +61,18 @@ const collectText =
         sink.text = mdastToString(tree)
     }
 
+// Post pages render their own <h1> title, so body headings shift down one
+// level (h1 -> h2, ...) to keep a single h1 per page and a visible size
+// hierarchy under the title.
+const demoteHeadings: Plugin<[], HastRoot> = () => tree => {
+    visit(tree, 'element', node => {
+        const match = /^h([1-5])$/.exec(node.tagName)
+        if (match) {
+            node.tagName = `h${Number(match[1]) + 1}`
+        }
+    })
+}
+
 // Must run after rehype-slug (for ids) and before rehype-autolink-headings
 // (so the heading text doesn't include the anchor).
 const collectToc =
@@ -78,8 +91,14 @@ const collectToc =
         })
     }
 
+export type RenderMarkdownOptions = {
+    /** Shift headings down one level (h1 -> h2, ...); used for post bodies. */
+    demoteHeadings?: boolean
+}
+
 export async function renderMarkdown(
-    markdown: string
+    markdown: string,
+    options: RenderMarkdownOptions = {}
 ): Promise<RenderedMarkdown> {
     const toc: TocEntry[] = []
     const sink = { text: '' }
@@ -89,6 +108,13 @@ export async function renderMarkdown(
         .use(remarkGfm)
         .use(collectText(sink))
         .use(remarkRehype)
+        // Dual-theme highlighting via CSS variables; app.css picks the
+        // palette per theme so toggling is instant with zero client JS.
+        .use(rehypeShiki, {
+            themes: { light: 'github-light', dark: 'github-dark' },
+            defaultColor: false,
+        })
+        .use(options.demoteHeadings ? [demoteHeadings] : [])
         .use(rehypeSlug)
         .use(collectToc(toc))
         .use(rehypeAutolinkHeadings, {

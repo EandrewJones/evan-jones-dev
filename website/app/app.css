@@ -112,3 +112,19 @@
     width: 0.8em;
     height: 0.8em;
 }
+
+/* Shiki dual-theme code blocks (see markdown.server.ts): spans carry
+   --shiki-light/--shiki-dark inline; pick one per theme. */
+.shiki,
+.shiki span {
+    color: var(--shiki-light);
+    background-color: var(--shiki-light-bg);
+}
+.dark .shiki,
+.dark .shiki span {
+    color: var(--shiki-dark);
+    background-color: var(--shiki-dark-bg);
+}
+.prose pre.shiki {
+    border: 1px solid var(--border);
+}

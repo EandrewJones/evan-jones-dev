@@ -34,8 +34,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                         className={cn([
                             'm-0 p-0',
                             'border bg-card/40',
-                            'transition-[transform,box-shadow] duration-300 ease-in-out hover:-translate-y-2',
-                            'shadow-lg hover:shadow-primary/30 dark:hover:shadow-primary/10',
+                            'shadow-lg',
                         ])}
                     >
                         <div className="flex flex-col gap-2 p-8">
@@ -43,7 +42,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                                 {project.title}
                             </strong>
                             <div
-                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-2"
+                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-3"
                                 dangerouslySetInnerHTML={{
                                     __html: project.descriptionHtml,
                                 }}

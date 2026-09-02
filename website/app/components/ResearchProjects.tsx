@@ -24,8 +24,7 @@ export default function ResearchProjects({ projects }: Props) {
                     className={cn([
                         'm-0 p-0',
                         'border bg-card/40',
-                        'transition-[transform,box-shadow] duration-300 ease-in-out hover:-translate-y-2',
-                        'shadow-lg hover:shadow-primary/30 dark:hover:shadow-primary/10',
+                        'shadow-lg',
                     ])}
                 >
                     {/* flow-root contains the floated image when the text is shorter than it */}
@@ -72,7 +71,7 @@ export default function ResearchProjects({ projects }: Props) {
                             </span>
                         )}
                         <div
-                            className="mt-2 [&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-2"
+                            className="mt-2 [&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-3"
                             dangerouslySetInnerHTML={{
                                 __html: project.descriptionHtml,
                             }}

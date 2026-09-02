@@ -9,7 +9,7 @@ export const meta: Route.MetaFunction = () => [
     {
         name: 'description',
         content:
-            'Who Evan Jones is: software engineer, principal investigator, former founder, recovering political scientist.',
+            'Who Evan Jones is: founding senior staff engineer at Homa, former founder, recovering political scientist.',
     },
 ]
 

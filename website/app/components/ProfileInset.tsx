@@ -29,10 +29,10 @@ export default function ProfileInset() {
                         Evan Jones
                     </h5>
                     <p className="m-0 my-2 text-center text-sm text-foreground">
-                        Full-Stack Software Engineer & PI{' '}
+                        Founding Senior Staff Engineer{' '}
                         <span className="font-bold">@</span>{' '}
                         <a
-                            href="https://www.arlis.umd.edu"
+                            href="https://tryhoma.com"
                             className={cn([
                                 'text-accent-foreground/70 hover:text-accent-foreground',
                                 'focus:text-accent-foreground font-bold',
@@ -40,7 +40,7 @@ export default function ProfileInset() {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            ARLIS
+                            Homa
                         </a>
                     </p>
                     <p className="my-3 text-center text-xs text-muted-foreground">

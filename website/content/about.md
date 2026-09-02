@@ -6,9 +6,9 @@ Everything I do is optimized for learning and laziness. When the learning stops,
 
 ### Present
 
-These days I am focused on leading a team of software engineers at ARLIS, serving as a principal investigator on numerous contracts. My team helps the government leverage ML/AI-enabled systems to improve mission outcomes.
+These days I am a founding senior staff engineer at [Homa](https://tryhoma.com), an AI-powered, buyer-only real estate brokerage. I work across the stack--architecture, ops, and everything in between--building tools that help people find, tour, and buy homes.
 
-I'm soon relocating from Michigan's UP to Seattle with my wife in her pursuit of a PhD in cancer biology. We're very excited. By the time, you read this. We're likely already there.
+Back in 2024, my wife and I relocated from Michigan's UP to Seattle in her pursuit of a PhD in cancer biology.
 
 ### Past
 
@@ -26,7 +26,7 @@ Nonetheless, I spent every waking hour teaching myself statistics, data science,
 
 I cut my teeth building statistical programs aimed at lowering the barrier for other political scientists to utilize various machine learning and statistical techniques in their workflows. Eventually my gaze turned to full stack web development. I wanted to increase the data management practices for an NSF-funded research project via a basic web app with a CRUD API over a database. I had also developed an active learning-enabled data curation library for a personal project and wanted to increase the usability for my co-author. That was an unmitigated disaster. I didn't know anything about web dev or distributed systems, but I was determined to find out.
 
-In 2021, I found a role as developer at the Applied Research Lab for Intelligence and Security (ARLIS), a university-affiliated research center (UARC) at the University of Maryland, where I still work as a full-stack software engineer.
+In 2021, I found a role as developer at the Applied Research Lab for Intelligence and Security (ARLIS), a university-affiliated research center (UARC) at the University of Maryland. I spent years there as a full-stack software engineer and eventually a principal investigator, leading a team of engineers helping the government leverage ML/AI-enabled systems to improve mission outcomes.
 
 About 75% of the way through my PhD program (early 2022), I dropped out to work full-time at a start up, Oogway Technologies. I quickly transitioned into a co-founder role and built QuestStudio, an AI-powered writing studio for creators in the video game industry. A little later, I began a full-time position at ARLIS as a software engineer. 
 
@@ -34,6 +34,6 @@ I worked full-time in both positions for two years. Despite loving the product a
 
 ### Future
 
-Who knows where I'll be. Maybe I will be your colleague. Maybe I will dive back into the start up space.
+Turns out the startup itch won--I dove back in. Who knows where I'll be after this. Maybe I will be your colleague.
 
 One thing is certain: complacency kills.

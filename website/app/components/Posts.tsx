@@ -30,7 +30,7 @@ export default function Posts({ posts }: Props) {
                     >
                         {post.image && (
                             <img
-                                className="float-left my-0 mb-2 mr-6 h-auto w-[150px] rounded border-2 border-ring/60"
+                                className="not-prose float-left my-0 mb-2 mr-6 h-auto w-[150px] rounded border-2 border-ring/60"
                                 src={post.image.src}
                                 width={post.image.width}
                                 height={post.image.height}

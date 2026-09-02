@@ -31,7 +31,7 @@ export default function ResearchProjects({ projects }: Props) {
                     <div className="flow-root p-4">
                         {project.image && (
                             <img
-                                className="float-left my-0 mb-2 mr-6 h-auto w-1/3 max-w-[300px] rounded border-2 border-ring/60"
+                                className="not-prose float-left my-0 mb-2 mr-6 h-auto w-1/3 max-w-[300px] rounded border-2 border-ring/60"
                                 src={project.image.src}
                                 width={project.image.width}
                                 height={project.image.height}

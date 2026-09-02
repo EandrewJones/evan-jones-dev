@@ -7,7 +7,7 @@ export default function Post({ post }: { post: PostType }) {
     return (
         <>
             <h1 className="mb-3 font-serif">{post.title}</h1>
-            <div className="mb-8 flex flex-col gap-1 text-sm">
+            <div className="mb-6 flex flex-col gap-1 text-sm md:mb-8">
                 <div className="flex flex-wrap items-center gap-2">
                     <Timer className="shrink-0 text-primary" size={15} />
                     <span className="font-bold text-primary">
@@ -25,7 +25,7 @@ export default function Post({ post }: { post: PostType }) {
             </div>
             {post.image && (
                 <img
-                    className="float-left m-0 mr-4 aspect-square w-1/3 rounded-lg object-cover"
+                    className="not-prose float-left m-0 mr-4 aspect-square w-1/3 rounded-lg object-cover"
                     src={post.image.src}
                     width={300}
                     height={300}

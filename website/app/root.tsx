@@ -42,7 +42,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Links />
                 <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="prose max-w-none bg-background text-foreground dark:prose-invert prose-headings:font-serif">
+            <body className="prose max-w-none bg-background text-foreground max-md:prose-sm dark:prose-invert prose-headings:font-serif">
                 <SiteLayout>{children}</SiteLayout>
                 <ScrollRestoration />
                 <Scripts />

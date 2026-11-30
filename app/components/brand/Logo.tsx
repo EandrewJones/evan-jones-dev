@@ -1,15 +1,11 @@
 import { Link } from 'react-router'
-import BannerDark from '~/images/evan-jones-logo-dark.png'
 
+/** "evanjones.dev" as a neon sign; it flickers on once at load (see app.css). */
 export function Logo() {
     return (
-        <Link to="/" className="flex items-center">
-            <span className="sr-only">Evan Jones&apos;s Site</span>
-            <img
-                src={BannerDark}
-                alt="evan jones.dev logo"
-                className="m-0 w-52 -translate-x-1"
-            />
+        <Link to="/" className="logo" aria-label="Evan Jones, home">
+            <span className="logo-name">evanjones</span>
+            <span className="logo-tld">.dev</span>
         </Link>
     )
 }

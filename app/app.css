@@ -5,6 +5,7 @@
 @source '../content';
 @import 'tw-animate-css';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource/monoton';
 @plugin '@tailwindcss/typography';
 
 /* Dark-only palette: shadcn preset b50e7m0ps (radix-lyra, mauve base,
@@ -213,4 +214,100 @@
 }
 .prose pre.shiki {
     border: 1px solid var(--border);
+}
+
+/* Neon sign logo: "evanjones" in fuchsia, ".dev" in cyan. Glow values match
+   the restyle spike (docs/superpowers/specs/2026-11-29-neon-restyle-spike.html). */
+.logo {
+    font-family: 'Monoton', var(--font-mono);
+    font-size: 24px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-decoration: none;
+}
+@media (min-width: 64rem) {
+    .logo {
+        font-size: 28px;
+    }
+}
+.logo-name {
+    color: var(--neon-core);
+    text-shadow:
+        0 0 1px #fff,
+        0 0 4px var(--neon),
+        0 0 10px var(--neon),
+        0 0 22px color-mix(in oklch, var(--neon) 70%, transparent),
+        0 0 42px color-mix(in oklch, var(--neon) 45%, transparent);
+    animation: power-on 1.4s steps(1, end) both;
+}
+.logo-tld {
+    color: color-mix(in oklch, var(--neon-2) 35%, white);
+    text-shadow:
+        0 0 1px #fff,
+        0 0 4px var(--neon-2),
+        0 0 10px var(--neon-2),
+        0 0 22px color-mix(in oklch, var(--neon-2) 70%, transparent),
+        0 0 42px color-mix(in oklch, var(--neon-2) 45%, transparent);
+    animation: power-on 1.4s steps(1, end) 0.25s both;
+}
+/* a sign flickering on, once */
+@keyframes power-on {
+    0% {
+        opacity: 0.12;
+    }
+    10% {
+        opacity: 0.9;
+    }
+    14% {
+        opacity: 0.2;
+    }
+    22% {
+        opacity: 1;
+    }
+    26% {
+        opacity: 0.35;
+    }
+    40%,
+    100% {
+        opacity: 1;
+    }
+}
+
+/* 雨 sign: the rain switch. Lit while the rain is on, an unlit tube when off. */
+.rain-sign {
+    display: inline-grid;
+    place-items: center;
+    padding: 5px;
+    cursor: pointer;
+    border: 1px solid color-mix(in oklch, var(--neon-2) 60%, transparent);
+    color: color-mix(in oklch, var(--neon-2) 30%, white);
+    filter: drop-shadow(0 0 3px var(--neon-2))
+        drop-shadow(
+            0 0 10px color-mix(in oklch, var(--neon-2) 60%, transparent)
+        );
+    box-shadow:
+        0 0 8px color-mix(in oklch, var(--neon-2) 45%, transparent),
+        inset 0 0 8px color-mix(in oklch, var(--neon-2) 30%, transparent);
+    transition:
+        color 300ms,
+        filter 300ms,
+        box-shadow 300ms,
+        border-color 300ms;
+}
+.rain-sign[aria-pressed='false'] {
+    border-color: var(--border);
+    color: var(--muted-foreground);
+    filter: none;
+    box-shadow: none;
+}
+.rain-sign[aria-pressed='false']:hover {
+    color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .logo-name,
+    .logo-tld {
+        animation: none;
+    }
 }

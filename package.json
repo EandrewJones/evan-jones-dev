@@ -16,6 +16,7 @@
     },
     "dependencies": {
         "@fontsource-variable/geist-mono": "^5.3.0",
+        "@fontsource/monoton": "^5.3.0",
         "@react-router/node": "^8.3.1",
         "@remixicon/react": "^4.9.0",
         "@shikijs/rehype": "^4.4.3",

@@ -46,7 +46,8 @@ const collectText =
     (sink: { text: string }): Plugin<[], MdastRoot> =>
     () =>
     tree => {
-        sink.text = mdastToString(tree)
+        // Join blocks with blank lines so paragraphs don't run together
+        sink.text = tree.children.map(node => mdastToString(node)).join('\n\n')
     }
 
 // Post pages render their own <h1> title, so body headings shift down one
@@ -97,8 +98,16 @@ export async function renderMarkdown(
         .use(collectText(sink))
         .use(remarkRehype)
         // Single dark theme, matching the site; app.css lifts the stock
-        // comment colour to a readable contrast.
-        .use(rehypeShiki, { theme: 'tokyo-night' })
+        // comment colour to a readable contrast. Languages load lazily: with
+        // no `langs`, Shiki loads every bundled grammar up front (~4s cold),
+        // which can push the first prerender request past React Router's
+        // fixed 10s timeout on slower CI machines.
+        .use(rehypeShiki, {
+            theme: 'tokyo-night',
+            langs: [],
+            lazy: true,
+            fallbackLanguage: 'text',
+        })
         .use(options.demoteHeadings ? [demoteHeadings] : [])
         .use(rehypeSlug)
         .use(collectToc(toc))

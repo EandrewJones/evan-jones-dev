@@ -7,6 +7,30 @@ const postSlugs = fs
     .filter(file => file.endsWith('.md'))
     .map(file => file.replace(/\.md$/, ''))
 
+// sitemap.xml (app/lib/crawl-files.server.ts) builds its own page list; fail
+// the build if it ever drifts from the HTML pages actually prerendered.
+function checkSitemap(client: string) {
+    const prerendered = fs
+        .readdirSync(client, { recursive: true, encoding: 'utf8' })
+        .filter(file => path.basename(file) === 'index.html')
+        .map(file => `/${path.dirname(file)}/`.replace(/^\/\.\/$/, '/'))
+        .filter(route => route !== '/404/')
+        .sort()
+    const listed = [
+        ...fs
+            .readFileSync(path.join(client, 'sitemap.xml'), 'utf8')
+            .matchAll(/<loc>([^<]+)<\/loc>/g),
+    ]
+        .map(match => new URL(match[1]).pathname)
+        .sort()
+    if (prerendered.join() !== listed.join()) {
+        throw new Error(
+            `sitemap.xml lists ${listed.join(', ')} ` +
+                `but the prerendered pages are ${prerendered.join(', ')}`
+        )
+    }
+}
+
 export default {
     // Fully static: loaders run at build time and every route is emitted as
     // HTML + a .data file under build/client.
@@ -27,5 +51,16 @@ export default {
             path.join(client, '404', 'index.html'),
             path.join(client, '404.html')
         )
+        // Resource routes (sitemap.xml, robots.txt, …) also get a .data file
+        // for client navigation, which never happens to them.
+        for (const file of [
+            'sitemap.xml',
+            'robots.txt',
+            'llms.txt',
+            'rss.xml',
+        ]) {
+            fs.rmSync(path.join(client, `${file}.data`), { force: true })
+        }
+        checkSitemap(client)
     },
 } satisfies Config

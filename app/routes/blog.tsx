@@ -5,9 +5,21 @@ import Markdown from '~/components/Markdown'
 import Posts from '~/components/Posts'
 import { useCategorySearch } from '~/hooks/useCategorySearch'
 import { collectCategories, getPage, getPosts } from '~/lib/content.server'
+import { blogPostingLd, breadcrumbLd, collectionLd, pageMeta } from '~/lib/seo'
+import { pages } from '~/lib/site'
 
-export const meta: Route.MetaFunction = () => [
-    { title: 'Blog | Evan Jones dot dev' },
+export const meta: Route.MetaFunction = ({ loaderData }) => [
+    ...pageMeta({
+        ...pages.blog,
+        jsonLd: [
+            collectionLd(
+                pages.blog,
+                'Blog',
+                (loaderData?.posts ?? []).map(blogPostingLd)
+            ),
+            breadcrumbLd([{ name: 'Blog', path: pages.blog.path }]),
+        ],
+    }),
     {
         name: 'keywords',
         content:

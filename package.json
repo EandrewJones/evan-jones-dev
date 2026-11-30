@@ -11,8 +11,9 @@
         "preview": "sirv build/client --single 404.html --port 3000",
         "typecheck": "react-router typegen && tsrs",
         "lint": "oxlint",
-        "format": "oxfmt app content",
-        "format:check": "oxfmt --check app content"
+        "format": "oxfmt app content scripts",
+        "format:check": "oxfmt --check app content scripts",
+        "seo:check": "node scripts/seo-check.mjs build/client"
     },
     "dependencies": {
         "@fontsource-variable/geist-mono": "^5.3.0",

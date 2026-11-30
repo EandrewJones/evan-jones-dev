@@ -3,15 +3,14 @@ import Aside from '~/components/layout/Aside'
 import Markdown from '~/components/Markdown'
 import ProfileInset from '~/components/ProfileInset'
 import { getPage } from '~/lib/content.server'
+import { pageMeta, personLd, websiteLd } from '~/lib/seo'
+import { pages } from '~/lib/site'
 
-export const meta: Route.MetaFunction = () => [
-    { title: 'Evan Jones dot dev' },
-    {
-        name: 'description',
-        content:
-            "Evan Jones' personal site: musings on ops, software engineering, open source, and learning in public.",
-    },
-]
+export const meta: Route.MetaFunction = () =>
+    pageMeta({
+        ...pages.home,
+        jsonLd: [websiteLd(), personLd()],
+    })
 
 export async function loader() {
     return getPage('home')

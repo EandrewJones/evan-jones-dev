@@ -9,6 +9,7 @@ import {
 import type { Route } from './+types/root'
 import SiteLayout from '~/components/layout/Layout'
 import { Toaster } from '~/components/ui/sonner'
+import { pages, SITE_NAME } from '~/lib/site'
 import './app.css'
 
 export const links: Route.LinksFunction = () => [
@@ -16,9 +17,20 @@ export const links: Route.LinksFunction = () => [
     { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
     { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
     { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+    {
+        rel: 'alternate',
+        type: 'application/rss+xml',
+        title: `${SITE_NAME} blog`,
+        href: '/rss.xml',
+    },
 ]
 
-export const meta: Route.MetaFunction = () => [{ title: 'Evan Jones dot dev' }]
+// Fallback for the root ErrorBoundary; every route exports its own meta
+// (see app/lib/seo.ts).
+export const meta: Route.MetaFunction = () => [
+    { title: SITE_NAME },
+    { name: 'description', content: pages.home.description },
+]
 
 export function Layout({ children }: { children: React.ReactNode }) {
     return (

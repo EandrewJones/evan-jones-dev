@@ -1,21 +1,27 @@
 import type { ComponentType } from 'react'
-import { GitBranch, Home, Microscope, Pen, UserRound } from 'lucide-react'
+import {
+    RiFlaskLine,
+    RiGitBranchLine,
+    RiHome5Line,
+    RiQuillPenLine,
+    RiUser3Line,
+} from '@remixicon/react'
 import { GitHubIcon, LinkedInIcon, XIcon } from '~/components/brand/BrandIcons'
 
 export type NavLink = {
     title: string
     href: string
-    icon: ComponentType<{ size?: number; className?: string }>
+    icon: ComponentType<{ size?: number | string; className?: string }>
 }
 
 // Sidebar entries. BreadcrumbHeader also uses `title` as the page <h1>, so a
 // new top-level route needs an entry here and in app/routes.ts.
 export const navLinks: NavLink[] = [
-    { title: 'Home', href: '/', icon: Home },
-    { title: 'About', href: '/about', icon: UserRound },
-    { title: 'Blog', href: '/blog', icon: Pen },
-    { title: 'Open Source', href: '/open-source', icon: GitBranch },
-    { title: 'Research', href: '/research', icon: Microscope },
+    { title: 'Home', href: '/', icon: RiHome5Line },
+    { title: 'About', href: '/about', icon: RiUser3Line },
+    { title: 'Blog', href: '/blog', icon: RiQuillPenLine },
+    { title: 'Open Source', href: '/open-source', icon: RiGitBranchLine },
+    { title: 'Research', href: '/research', icon: RiFlaskLine },
 ]
 
 export const socialLinks: NavLink[] = [

@@ -2,7 +2,7 @@
 // longer ships brand icons.
 
 type IconProps = {
-    size?: number
+    size?: number | string
     className?: string
 }
 

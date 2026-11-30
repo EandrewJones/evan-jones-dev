@@ -1,4 +1,4 @@
-import { PencilLine, Timer } from 'lucide-react'
+import { RiEditLine, RiTimerLine } from '@remixicon/react'
 import Markdown from '~/components/Markdown'
 import type { Post as PostType } from '~/lib/types'
 import { calendarDate } from '~/lib/utils'
@@ -9,7 +9,7 @@ export default function Post({ post }: { post: PostType }) {
             <h1 className="mb-3">{post.title}</h1>
             <div className="mb-6 flex flex-col gap-1 text-sm md:mb-8">
                 <div className="flex flex-wrap items-center gap-2">
-                    <Timer className="shrink-0 text-primary" size={15} />
+                    <RiTimerLine className="shrink-0 text-primary" size={15} />
                     <span className="font-bold text-primary">
                         Reading time:
                     </span>
@@ -18,7 +18,7 @@ export default function Post({ post }: { post: PostType }) {
                     </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <PencilLine className="shrink-0 text-primary" size={15} />
+                    <RiEditLine className="shrink-0 text-primary" size={15} />
                     <span className="font-bold text-primary">Last edited:</span>
                     <time>{calendarDate(post.publishedAt)}</time>
                 </div>

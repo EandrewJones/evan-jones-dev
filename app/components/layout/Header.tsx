@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react'
+import { RiCloseLine, RiMenuLine } from '@remixicon/react'
 import { Logo } from '~/components/brand/Logo'
 import { Button } from '~/components/ui/button'
 import { cn } from '~/lib/utils'
@@ -31,9 +31,9 @@ export function Header({ navOpen, onToggleNav }: Props) {
                                 aria-controls="sidebar"
                             >
                                 {navOpen ? (
-                                    <X className="size-[1.4rem]" />
+                                    <RiCloseLine className="size-[1.4rem]" />
                                 ) : (
-                                    <Menu className="size-[1.4rem]" />
+                                    <RiMenuLine className="size-[1.4rem]" />
                                 )}
                                 <span className="sr-only">
                                     Toggle navigation

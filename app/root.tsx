@@ -8,7 +8,7 @@ import {
 } from 'react-router'
 import type { Route } from './+types/root'
 import SiteLayout from '~/components/layout/Layout'
-import { Toaster } from '~/components/ui/toaster'
+import { Toaster } from '~/components/ui/sonner'
 import './app.css'
 
 export const meta: Route.MetaFunction = () => [{ title: 'Evan Jones dot dev' }]

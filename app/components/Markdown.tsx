@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useToast } from '~/components/ui/use-toast'
+import { toast } from 'sonner'
 
 type Props = {
     html: string
@@ -13,8 +13,6 @@ type Props = {
  */
 export default function Markdown({ html, className }: Props) {
     const ref = useRef<HTMLDivElement>(null)
-    const { toast } = useToast()
-
     useEffect(() => {
         const container = ref.current
         if (!container) return
@@ -28,17 +26,31 @@ export default function Markdown({ html, className }: Props) {
             if (!href) return
 
             const url = new URL(href, window.location.href).toString()
-            navigator.clipboard?.writeText(url)
-            toast({
-                title: 'Link copied to clipboard!',
-                description: url,
-                duration: 1500,
-            })
+            // The clipboard can refuse (unfocused page, denied permission,
+            // insecure context); say so instead of claiming a copy.
+            const copy = navigator.clipboard?.writeText(url)
+            if (!copy) {
+                toast('Copy this link to share the section', {
+                    description: url,
+                })
+                return
+            }
+            copy.then(
+                () =>
+                    toast('Link copied to clipboard!', {
+                        description: url,
+                        duration: 1500,
+                    }),
+                () =>
+                    toast('Copy this link to share the section', {
+                        description: url,
+                    })
+            )
         }
 
         container.addEventListener('click', onClick)
         return () => container.removeEventListener('click', onClick)
-    }, [toast])
+    }, [])
 
     return (
         <div

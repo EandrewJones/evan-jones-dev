@@ -44,7 +44,7 @@ export default function ProfileInset() {
                         </a>
                     </p>
                     <p className="my-3 text-center text-xs text-muted-foreground">
-                        Former cofounder at QuestStudio, animal dad, bonafide
+                        Former SWE at ARLIS, QuestStudio. Animal dad. Bonafide
                         political science nerd.
                     </p>
                 </div>

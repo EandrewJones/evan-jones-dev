@@ -1,14 +1,13 @@
-import { cn } from 'app/lib/utils'
 import { Separator } from '~/components/ui/separator'
-import Headshot from '~/images/evan-headshot.jpg'
-import Coco from '~/images/coco-headshot.jpg'
 import Bryce from '~/images/bryce-headshot.jpg'
+import Coco from '~/images/coco-headshot.jpg'
+import Headshot from '~/images/evan-headshot.jpg'
+import { cn } from '~/lib/utils'
 
 export default function ProfileInset() {
     return (
-        <div className="border-primary-outline flex-col border bg-card/40">
+        <div className="flex-col border bg-card/40">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
-                {/* Personal Profile */}
                 <img
                     className="m-0 mx-auto block size-16 rounded-full border-2 border-ring/60"
                     src={Headshot}
@@ -19,7 +18,6 @@ export default function ProfileInset() {
                     decoding="async"
                 />
 
-                {/* About */}
                 <div>
                     <h5
                         className={cn([
@@ -31,10 +29,10 @@ export default function ProfileInset() {
                         Evan Jones
                     </h5>
                     <p className="m-0 my-2 text-center text-sm text-foreground">
-                        Full-Stack Software Engineer & PI{' '}
+                        Founding Senior Staff Engineer{' '}
                         <span className="font-bold">@</span>{' '}
                         <a
-                            href="https://www.arlis.umd.edu"
+                            href="https://tryhoma.com"
                             className={cn([
                                 'text-accent-foreground/70 hover:text-accent-foreground',
                                 'focus:text-accent-foreground font-bold',
@@ -42,18 +40,17 @@ export default function ProfileInset() {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            ARLIS
+                            Homa
                         </a>
                     </p>
                     <p className="my-3 text-center text-xs text-muted-foreground">
-                        Former cofounder at QuestStudio, animal dad, bonafide
+                        Former SWE at ARLIS, QuestStudio. Animal dad. Bonafide
                         political science nerd.
                     </p>
                 </div>
 
                 <Separator className="mx-auto my-2 w-3/4" />
 
-                {/* Family photos */}
                 <div className="flex flex-row justify-items-center">
                     <img
                         className="m-0 mx-auto block size-16 rounded-full border-2 border-ring/60"

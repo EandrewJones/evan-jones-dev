@@ -1,45 +1,12 @@
-import { useLocation } from '@remix-run/react'
+import { useLocation } from 'react-router'
+import { navLinks } from '~/lib/navigation'
+import { normalizePathname } from '~/lib/utils'
 
-// TODO: Find a way to remove this hard-coding
-export const pathToTitleMap: { [x: string]: string } = {
-    '/': 'Home',
-    '/about': 'About',
-    '/blog': 'Blog',
-    '/open-source': 'Open Source',
-    '/research': 'Research',
-}
-
+/** Page <h1> for top-level pages; nested pages (e.g. a post) render their own. */
 export default function BreadcrumbHeader() {
-    const location = useLocation()
+    const pathname = normalizePathname(useLocation().pathname)
+    const title = navLinks.find(link => link.href === pathname)?.title
+    if (!title) return null
 
-    return (
-        <div className="flex flex-col">
-            {/* <div className='inline-flex items-center'>
-        <Database className='text-primary' size={20} />
-        <Breadcrumb>
-          <BreadcrumbList>
-            {breadcrumbList.map((path, idx) => {
-              if (path === "")
-                return (
-                  <BreadcrumbSeparator key={`${path}-${idx}`}>
-                    <Slash className='text-primary' size={20} />
-                  </BreadcrumbSeparator>
-                );
-              else
-                return (
-                  <BreadcrumbItem key={`${path}-${idx}`}>
-                    <BreadcrumbLink href={breadcrumbList.slice(0, idx).join()}>
-                      {path}
-                    </BreadcrumbLink>
-                  </BreadcrumbItem>
-                );
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
-      </div> */}
-            <h1 className="text- font-serif">
-                {pathToTitleMap[location.pathname]}
-            </h1>
-        </div>
-    )
+    return <h1 className="font-serif">{title}</h1>
 }

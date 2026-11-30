@@ -1,22 +1,47 @@
-import { cn } from '~/lib/utils'
+import { Menu, X } from 'lucide-react'
 import { Logo } from '~/components/brand/Logo'
 import { ModeToggle } from '~/components/brand/ModeToggle'
+import { Button } from '~/components/ui/button'
+import { cn } from '~/lib/utils'
 
-export function Header() {
+type Props = {
+    navOpen: boolean
+    onToggleNav: () => void
+}
+
+export function Header({ navOpen, onToggleNav }: Props) {
     return (
         <header
             className={cn([
                 'fixed top-0 w-full h-[72px] z-30',
                 'bg-background lg:bg-transparent backdrop-blur-md',
-                // "transition-all duration-300",
-                'border-b border-primary-outline',
+                'border-b',
             ])}
         >
             <div className="mx-auto h-full max-w-8xl">
                 <div className="mx-4 h-full lg:mx-0 lg:px-8">
                     <div className="relative flex h-full items-center justify-between">
                         <Logo />
-                        <ModeToggle />
+                        <div className="flex items-center gap-1">
+                            <ModeToggle />
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="lg:hidden"
+                                onClick={onToggleNav}
+                                aria-expanded={navOpen}
+                                aria-controls="sidebar"
+                            >
+                                {navOpen ? (
+                                    <X className="size-[1.4rem]" />
+                                ) : (
+                                    <Menu className="size-[1.4rem]" />
+                                )}
+                                <span className="sr-only">
+                                    Toggle navigation
+                                </span>
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </div>

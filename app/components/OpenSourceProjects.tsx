@@ -31,18 +31,14 @@ export default function OpenSourceProjects({ projects }: Props) {
                 return (
                     <li
                         key={project.slug}
-                        className={cn([
-                            'm-0 p-0',
-                            'border bg-card/40',
-                            'shadow-lg',
-                        ])}
+                        className={cn(['m-0 p-0', 'border bg-card/85'])}
                     >
                         <div className="flex flex-col gap-2 p-8">
-                            <strong className="block text-xl">
+                            <strong className="block text-[17px] leading-snug">
                                 {project.title}
                             </strong>
                             <div
-                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-3"
+                                className="[&_p]:my-0 [&_p]:text-sm [&_p]:text-muted-foreground [&_p+p]:mt-3"
                                 dangerouslySetInnerHTML={{
                                     __html: project.descriptionHtml,
                                 }}
@@ -73,7 +69,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                                         {project.categories.map(category => (
                                             <li
                                                 key={category}
-                                                className="mx-0 border bg-card/60 px-2 py-1 text-xs font-medium text-primary"
+                                                className="m-0 border px-2 py-0.5 text-xs tracking-[0.02em] text-chart-2"
                                             >
                                                 {category}
                                             </li>

@@ -7,7 +7,7 @@ type Props = {
 }
 
 const linkStyle =
-    'text-muted-foreground hover:text-primary/70 focus:text-primary/70'
+    'text-muted-foreground transition-[color] hover:text-neon focus:text-neon'
 
 export default function ResearchProjects({ projects }: Props) {
     if (projects.length === 0) {
@@ -21,17 +21,13 @@ export default function ResearchProjects({ projects }: Props) {
             {projects.map(project => (
                 <li
                     key={project.slug}
-                    className={cn([
-                        'm-0 p-0',
-                        'border bg-card/40',
-                        'shadow-lg',
-                    ])}
+                    className={cn(['m-0 p-0', 'border bg-card/85'])}
                 >
                     {/* flow-root contains the floated image when the text is shorter than it */}
                     <div className="flow-root p-4">
                         {project.image && (
                             <img
-                                className="not-prose float-left my-0 mb-2 mr-6 h-auto w-1/3 max-w-[300px] rounded border-2 border-ring/60"
+                                className="not-prose float-left my-0 mb-2 mr-6 h-auto w-1/3 max-w-[300px] border border-border"
                                 src={project.image.src}
                                 width={project.image.width}
                                 height={project.image.height}
@@ -40,7 +36,7 @@ export default function ResearchProjects({ projects }: Props) {
                             />
                         )}
                         <span className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                            <time className="text-xs font-bold text-primary">
+                            <time className="text-xs tracking-[0.02em] text-date">
                                 {calendarDate(project.datePublished)}
                             </time>
                             <span className="ml-auto text-xs text-muted-foreground">
@@ -62,16 +58,16 @@ export default function ResearchProjects({ projects }: Props) {
                                 )}
                             </span>
                         </span>
-                        <strong className="mt-2 block text-xl">
+                        <strong className="mt-2 block text-[17px] leading-snug">
                             {project.title}
                         </strong>
                         {project.subtitle && (
-                            <span className="mt-2 block text-lg italic text-secondary-foreground">
+                            <span className="mt-2 block text-[15px] italic text-foreground/80">
                                 {project.subtitle}
                             </span>
                         )}
                         <div
-                            className="mt-2 [&_p]:my-0 [&_p]:text-sm [&_p]:font-light [&_p+p]:mt-3"
+                            className="mt-2 [&_p]:my-0 [&_p]:text-sm [&_p]:text-muted-foreground [&_p+p]:mt-3"
                             dangerouslySetInnerHTML={{
                                 __html: project.descriptionHtml,
                             }}
@@ -107,7 +103,7 @@ export default function ResearchProjects({ projects }: Props) {
                                 {project.categories.map(category => (
                                     <li
                                         key={category}
-                                        className="m-0 border bg-card/60 px-2 py-1 text-xs font-medium text-primary"
+                                        className="m-0 border px-2 py-0.5 text-xs tracking-[0.02em] text-chart-2"
                                     >
                                         {category}
                                     </li>

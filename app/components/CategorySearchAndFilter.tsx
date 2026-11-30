@@ -24,12 +24,12 @@ export default function CategorySearchAndFilter({
 }: CategorySearchAndFilterProps) {
     const lowerQuery = searchQuery.toLowerCase()
     return (
-        <div className="flex-col border bg-card/40">
+        <div className="flex-col border bg-background/60 backdrop-blur-sm">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
                 <h5
                     className={cn([
                         'leading-6',
-                        'text-base text-center text-secondary-foreground',
+                        'text-center text-muted-foreground',
                         'font-semibold uppercase tracking-[0.08em] text-xs',
                     ])}
                 >
@@ -38,10 +38,10 @@ export default function CategorySearchAndFilter({
                 <form onSubmit={event => event.preventDefault()}>
                     <input
                         className={cn([
-                            'w-full p-2',
-                            'border bg-card',
-                            'text-sm text-secondary-foreground',
-                            'focus:bg-card focus:outline-none hover:border-ring/60 focus:border-ring',
+                            'w-full px-2.5 py-2',
+                            'border border-input bg-transparent',
+                            'text-sm text-foreground',
+                            'transition-[border-color] hover:border-ring focus:border-neon',
                         ])}
                         type="search"
                         value={queryValue}

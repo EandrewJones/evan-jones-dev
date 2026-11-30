@@ -6,7 +6,7 @@ import { cn } from '~/lib/utils'
 
 export default function ProfileInset() {
     return (
-        <div className="flex-col border bg-card/40">
+        <div className="flex-col border bg-background/60 backdrop-blur-sm">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
                 <img
                     className="m-0 mx-auto block size-16 rounded-full border-2 border-ring/60"
@@ -22,7 +22,7 @@ export default function ProfileInset() {
                     <h5
                         className={cn([
                             'mb-0.5 leading-6',
-                            'text-base text-center text-primary',
+                            'text-center text-date',
                             'font-semibold uppercase tracking-[0.08em] text-xs',
                         ])}
                     >
@@ -34,8 +34,8 @@ export default function ProfileInset() {
                         <a
                             href="https://tryhoma.com"
                             className={cn([
-                                'text-accent-foreground/70 hover:text-accent-foreground',
-                                'focus:text-accent-foreground font-bold',
+                                'font-bold text-muted-foreground transition-[color]',
+                                'hover:text-neon focus:text-neon',
                             ])}
                             target="_blank"
                             rel="noopener noreferrer"

@@ -17,12 +17,12 @@ function Tag({ tag, selected, onClick, disabled }: TagProps) {
                 aria-pressed={selected}
                 className={cn([
                     'px-2 py-1',
-                    'text-xs font-medium',
+                    'text-xs tracking-[0.02em]',
                     'border',
-                    'transition-opacity duration-300',
+                    'transition-[color,background-color,opacity] duration-300',
                     selected
-                        ? 'text-primary bg-secondary/70'
-                        : 'text-accent-foreground/70 bg-card/60 hover:bg-secondary/70 hover:cursor-pointer hover:text-accent-foreground',
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-input text-muted-foreground hover:cursor-pointer hover:text-foreground',
                     disabled ? 'opacity-25' : 'opacity-100',
                 ])}
             >

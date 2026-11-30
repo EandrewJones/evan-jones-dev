@@ -10,12 +10,12 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
     const minDepth = Math.min(...headers.map(header => header.depth))
 
     return (
-        <div className="flex-col border bg-card/40">
+        <div className="flex-col border bg-background/60 backdrop-blur-sm">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
                 <h5
                     className={cn([
                         'leading-6',
-                        'text-base text-center text-secondary-foreground',
+                        'text-center text-muted-foreground',
                         'font-semibold uppercase tracking-[0.08em] text-xs',
                     ])}
                 >
@@ -28,12 +28,12 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
                             href={`#${header.id}`}
                             className={cn([
                                 'py-0.5 text-sm leading-5',
-                                'text-accent-foreground/70 hover:text-accent-foreground',
+                                'text-muted-foreground transition-[color] hover:text-foreground',
                                 'no-underline',
                                 'group',
                             ])}
                         >
-                            <span className="text-primary/70 group-hover:text-primary">
+                            <span className="text-neon/60 group-hover:text-neon">
                                 {'.'.repeat(2 * (header.depth - minDepth))}{' '}
                             </span>
                             {header.text}

@@ -119,16 +119,39 @@
     ::selection {
         background: color-mix(in oklch, var(--neon) 35%, transparent);
     }
-    :focus-visible {
-        outline: 1px solid var(--neon);
-        outline-offset: 2px;
-        box-shadow:
-            0 0 0 3px color-mix(in oklch, var(--neon) 30%, transparent),
-            0 0 14px color-mix(in oklch, var(--neon) 45%, transparent);
-    }
     ::placeholder {
         color: var(--muted-foreground);
     }
+}
+
+/* Neon focus ring for every focusable element. Unlayered on purpose: it must
+   beat utilities such as `outline-none` that shadcn components carry. */
+:focus-visible {
+    outline: 1px solid var(--neon);
+    outline-offset: 2px;
+    box-shadow:
+        0 0 0 3px color-mix(in oklch, var(--neon) 30%, transparent),
+        0 0 14px color-mix(in oklch, var(--neon) 45%, transparent);
+}
+
+/* Prose links: a 1px neon underline that glows on hover. Only links in
+   running text: not UI lists (`list-none`: cards, tags) or `not-prose`
+   regions (sidebar, aside). */
+.prose
+    :where(p, :where(ul, ol):not(.list-none) > li)
+    a:not(.heading-anchor):not(:where(.not-prose, .not-prose *)) {
+    text-decoration: none;
+    background: linear-gradient(var(--neon), var(--neon)) 0 100% / 100% 1px
+        no-repeat;
+    transition:
+        color 200ms,
+        text-shadow 200ms;
+}
+.prose
+    :where(p, :where(ul, ol):not(.list-none) > li)
+    a:not(.heading-anchor):not(:where(.not-prose, .not-prose *)):hover {
+    color: var(--neon-core);
+    text-shadow: 0 0 8px var(--neon);
 }
 
 /* Reading type: 15px Geist Mono at 1.7, text capped at 80ch. Cards, code
@@ -167,7 +190,7 @@
     display: inline-flex;
     margin-left: 0.5rem;
     vertical-align: middle;
-    color: var(--primary);
+    color: var(--neon);
     opacity: 0;
     text-decoration: none;
     transition: opacity 300ms;

@@ -18,7 +18,7 @@ Then the bugs started. The first one was subtle enough that it gets [its own pos
 
 When the same bug keeps showing up in different places, it's rarely a coding mistake. It's a design problem. John Ousterhout's [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php) lists this one as a red flag, **information leakage**: the same design decision reflected in multiple modules. The underlying idea, information hiding, goes back to [David Parnas in 1972](https://dl.acm.org/doi/10.1145/361598.361623). In CambiumDB the leaked decision was "what is the current version of this path?" The in-process cache, Redis's Lua scripts, the listing index and the S3 commit path each answered it on their own. Every module had to get it right, so every fix in one exposed the gap in the next.
 
-Once I'd named the problem, the fix followed: one place decides what "current" means. But it also made me realize how long it had been since I'd read much about commit--not since [Understanding Distributed Systems](https://understandingdistributed.systems/). So I went back to brush up, from two-phase commit (2PC) to the systems being built on object storage today. The punchline fits in one sentence:
+Once I'd named the problem, the fix followed: one place decides what "current" means. But it also made me realize how long it had been since I'd read much about commit—not since [Understanding Distributed Systems](https://understandingdistributed.systems/). So I went back to brush up, from two-phase commit (2PC) to the systems being built on object storage today. The punchline fits in one sentence:
 
 > **Every commit is one ordered decision record, and any store with a conditional write can hold it.**
 
@@ -28,7 +28,7 @@ That sounds like a slogan. It isn't. Once you break the problem into a handful o
 
 If you mostly build on top of Postgres or MySQL, this can all sound academic. Databases solved commit decades ago, right? Inside one database, mostly yes. But two things still bite.
 
-**Problem 1: a race inside one database.** You can use a perfectly good database in a way that races. Two people try to buy the last seat. Each request reads "1 seat left," checks it, and inserts a booking. Most databases default to an isolation level weaker than serializable--Postgres, Oracle and SQL Server all default to Read Committed--so both transactions can read "1 left" and both insert. Each one commits atomically and durably, and the result is still wrong. The common fixes:
+**Problem 1: a race inside one database.** You can use a perfectly good database in a way that races. Two people try to buy the last seat. Each request reads "1 seat left," checks it, and inserts a booking. Most databases default to an isolation level weaker than serializable—Postgres, Oracle and SQL Server all default to Read Committed—so both transactions can read "1 left" and both insert. Each one commits atomically and durably, and the result is still wrong. The common fixes:
 
 - Do the check and the write in one statement: `UPDATE seats SET sold = true WHERE id = 12 AND sold = false`, then look at the row count.
 - Let a unique constraint reject the second booking.

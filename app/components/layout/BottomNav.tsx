@@ -1,4 +1,4 @@
-import { RiMoreLine } from '@remixicon/react'
+import { RiAtLine } from '@remixicon/react'
 import { Link, useLocation } from 'react-router'
 import {
     DropdownMenu,
@@ -10,13 +10,14 @@ import { navLinks, socialLinks } from '~/lib/navigation'
 import { cn, normalizePathname } from '~/lib/utils'
 
 // One cell of the bar: icon only, the page name is the accessible label.
-// The current page is lit like the sidebar row: a neon bar on its top edge.
+// The current page is lit: the icon turns neon fuchsia and glows, with a
+// neon bar on the cell's top edge.
 const CELL =
-    'relative flex h-16 w-full items-center justify-center text-muted-foreground transition-[color] hover:text-foreground'
+    'relative flex h-16 w-full items-center justify-center text-muted-foreground transition-[color,filter] hover:text-foreground'
 const LIT = [
-    'text-foreground',
+    'text-neon hover:text-neon',
+    '[filter:drop-shadow(0_0_3px_var(--neon))_drop-shadow(0_0_10px_var(--neon))]',
     'before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:bg-neon',
-    'before:shadow-[0_0_6px_var(--neon),0_0_14px_var(--neon)]',
 ]
 
 /**
@@ -59,7 +60,7 @@ export default function BottomNav() {
                             title="Social links"
                             className={CELL}
                         >
-                            <RiMoreLine size={22} />
+                            <RiAtLine size={22} />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                             side="top"

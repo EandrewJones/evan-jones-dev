@@ -4,6 +4,9 @@
 @source '../app';
 @source '../content';
 @import 'tw-animate-css';
+/* shadcn's custom variants (data-horizontal, data-open, data-active, ...) that
+   the radix-lyra components use; `shadcn init` would add this import. */
+@import 'shadcn/tailwind.css';
 @import '@fontsource-variable/geist-mono';
 @import '@fontsource/monoton';
 @plugin '@tailwindcss/typography';
@@ -409,12 +412,18 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    /* keep drops out of the reading column */
+    /* Keep drops at 30% over the main column. RainGlass sets --text-l and
+       --text-r from <main>'s position; the fallbacks cover the first frame. */
+    --text-l: 36%;
+    --text-r: 64%;
     mask: linear-gradient(
         to right,
-        #000 0 16%,
-        rgb(0 0 0 / 0.3) 36% 64%,
-        #000 84%
+        #000 0,
+        #000 max(0px, calc(var(--text-l) - 4rem)),
+        rgb(0 0 0 / 0.3) var(--text-l),
+        rgb(0 0 0 / 0.3) var(--text-r),
+        #000 min(100%, calc(var(--text-r) + 4rem)),
+        #000 100%
     );
 }
 /* On phones the text spans the full width, so the whole layer stays at the
@@ -428,7 +437,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .atmo-fog,
-    .atmo-streaks {
+    .atmo-drizzle .atmo-streaks {
         animation: none;
     }
 }

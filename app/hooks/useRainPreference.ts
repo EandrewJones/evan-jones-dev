@@ -4,6 +4,7 @@ const KEY = 'rain'
 const EVENT = 'rain-preference'
 // Fallback when storage is blocked, so the switch still works until reload.
 let memoryOn = true
+let storageBroken = false
 
 function subscribe(onChange: () => void) {
     window.addEventListener('storage', onChange)
@@ -15,6 +16,7 @@ function subscribe(onChange: () => void) {
 }
 
 function getSnapshot() {
+    if (storageBroken) return memoryOn
     try {
         return localStorage.getItem(KEY) !== 'off'
     } catch {
@@ -41,7 +43,9 @@ export function useRainPreference(): [boolean, (on: boolean) => void] {
             if (on) localStorage.removeItem(KEY)
             else localStorage.setItem(KEY, 'off')
         } catch {
-            // storage blocked: memoryOn carries the choice until reload
+            // storage refuses writes (blocked, full, old private mode):
+            // memoryOn carries the choice until reload
+            storageBroken = true
         }
         window.dispatchEvent(new Event(EVENT))
     }, [])

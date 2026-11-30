@@ -13,7 +13,7 @@ export function RainSign({ className }: { className?: string }) {
             type="button"
             data-rain-sign=""
             aria-pressed={rainOn}
-            aria-label={rainOn ? 'Turn rain off' : 'Turn rain on'}
+            aria-label="Rain"
             title={rainOn ? 'Turn rain off' : 'Turn rain on'}
             onClick={() => setRainOn(!rainOn)}
             className={cn(['rain-sign', className])}

@@ -13,7 +13,7 @@ import { cn, normalizePathname } from '~/lib/utils'
 // Shared row style: full-width, 14px, explicit colour transitions (no
 // transition-all), positioned so the active row can draw its neon bar.
 const NAV_ITEM =
-    'relative h-auto w-full justify-start gap-3 px-3 py-2 text-[14px] font-normal transition-[color,background-color]'
+    'relative h-auto w-full justify-start gap-3 px-3 py-2 text-[14px] font-normal transition-[color,background-color] focus:bg-transparent'
 
 function NavigationList() {
     const pathname = normalizePathname(useLocation().pathname)
@@ -37,7 +37,7 @@ function NavigationList() {
                                 NAV_ITEM,
                                 active
                                     ? [
-                                          'bg-neon/10 text-foreground hover:bg-neon/15',
+                                          'bg-neon/10 text-foreground hover:bg-neon/15 focus:bg-neon/10',
                                           // the lit sign: a glowing neon bar on the left
                                           'before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:bg-neon',
                                           'before:shadow-[0_0_6px_var(--neon),0_0_14px_var(--neon)]',

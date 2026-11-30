@@ -38,7 +38,7 @@ export const pages = {
         path: '/open-source',
         title: `Open Source | ${SITE_NAME}`,
         description:
-            'Open source projects Evan Jones has built or contributed to: GroveFS, recoverable storage for untrusted writers, plus Apache Flagon and Kubernetes projects.',
+            'Open source projects Evan Jones has built or contributed to: CambiumDB, recoverable storage for untrusted writers, plus Apache Flagon and Kubernetes projects.',
     },
     research: {
         path: '/research',

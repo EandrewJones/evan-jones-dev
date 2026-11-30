@@ -1,6 +1,5 @@
 import { Menu, X } from 'lucide-react'
 import { Logo } from '~/components/brand/Logo'
-import { ModeToggle } from '~/components/brand/ModeToggle'
 import { Button } from '~/components/ui/button'
 import { cn } from '~/lib/utils'
 
@@ -23,7 +22,6 @@ export function Header({ navOpen, onToggleNav }: Props) {
                     <div className="relative flex h-full items-center justify-between">
                         <Logo />
                         <div className="flex items-center gap-1">
-                            <ModeToggle />
                             <Button
                                 variant="ghost"
                                 size="icon"

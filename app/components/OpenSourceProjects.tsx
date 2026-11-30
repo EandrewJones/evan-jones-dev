@@ -38,7 +38,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                         ])}
                     >
                         <div className="flex flex-col gap-2 p-8">
-                            <strong className="block font-serif text-xl">
+                            <strong className="block text-xl">
                                 {project.title}
                             </strong>
                             <div

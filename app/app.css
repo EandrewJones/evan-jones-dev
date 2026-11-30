@@ -4,59 +4,63 @@
 @source '../app';
 @source '../content';
 @import 'tw-animate-css';
+@import '@fontsource-variable/geist-mono';
 @plugin '@tailwindcss/typography';
 
-@custom-variant dark (&:where(.dark, .dark *));
-
+/* Dark-only palette: shadcn preset b50e7m0ps (radix-lyra, mauve base,
+   fuchsia theme, pink charts), plus neon accents and readability fixes from
+   the restyle design. There is no light theme. */
 :root {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(240 10% 3.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(240 10% 3.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(240 10% 3.9%);
-    --primary: hsl(142.1 76.2% 36.3%);
-    --primary-foreground: hsl(355.7 100% 97.3%);
-    --secondary: hsl(240 4.8% 95.9%);
-    --secondary-foreground: hsl(240 5.9% 10%);
-    --muted: hsl(240 4.8% 95.9%);
-    --muted-foreground: hsl(240 3.8% 46.1%);
-    --accent: hsl(240 4.8% 95.9%);
-    --accent-foreground: hsl(240 5.9% 10%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(240 5.9% 90%);
-    --input: hsl(240 5.9% 90%);
-    --ring: hsl(142.1 76.2% 36.3%);
-    --radius: 0rem;
-}
-
-.dark {
     color-scheme: dark;
-    --background: hsl(20 14.3% 4.1%);
-    --foreground: hsl(0 0% 95%);
-    --card: hsl(24 9.8% 10%);
-    --card-foreground: hsl(0 0% 95%);
-    --popover: hsl(0 0% 9%);
-    --popover-foreground: hsl(0 0% 95%);
-    --primary: hsl(142.1 70.6% 45.3%);
-    --primary-foreground: hsl(144.9 80.4% 10%);
-    --secondary: hsl(240 3.7% 15.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 15%);
-    --muted-foreground: hsl(240 5% 64.9%);
-    --accent: hsl(12 6.5% 15.1%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 62.8% 30.6%);
-    --destructive-foreground: hsl(0 85.7% 97.3%);
-    --border: hsl(240 3.7% 15.9%);
-    --input: hsl(240 3.7% 15.9%);
-    --ring: hsl(142.4 71.8% 29.2%);
+    --background: oklch(0.145 0.008 326);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.212 0.019 322.12);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.212 0.019 322.12);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.452 0.211 324.591);
+    --primary-foreground: oklch(0.977 0.017 320.058);
+    --secondary: oklch(0.274 0.006 286.033);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.263 0.024 320.12);
+    --muted-foreground: oklch(0.711 0.019 323.02);
+    --accent: oklch(0.263 0.024 320.12);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --destructive-foreground: oklch(0.985 0 0);
+    --border: oklch(1 0 0 / 10%);
+    /* control edges must reach 3:1 against the background; hairlines stay 10% */
+    --input: oklch(1 0 0 / 35%);
+    --ring: oklch(0.542 0.034 322.5);
+    --radius: 0;
+
+    --chart-1: oklch(0.823 0.12 346.018);
+    --chart-2: oklch(0.718 0.202 349.761);
+    --chart-3: oklch(0.656 0.241 354.308);
+    --chart-4: oklch(0.592 0.249 0.584);
+    --chart-5: oklch(0.525 0.223 3.958);
+
+    --sidebar: oklch(0.212 0.019 322.12);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.667 0.295 322.15);
+    --sidebar-primary-foreground: oklch(0.977 0.017 320.058);
+    --sidebar-accent: oklch(0.263 0.024 320.12);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.542 0.034 322.5);
+
+    /* neon: glows, active and focus states, the logo */
+    --neon: oklch(0.74 0.238 322.16);
+    --neon-core: oklch(0.96 0.05 330);
+    --neon-2: oklch(0.789 0.154 211.53);
+    /* small fuchsia text (dates) at 7.1:1 */
+    --date: oklch(0.75 0.25 322);
 }
 
 @theme inline {
-    --font-serif: 'Bungee', ui-serif, Georgia, serif;
-    --font-sans: 'Fauna One', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+        'Geist Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --font-heading: var(--font-mono);
 
     --container-8xl: 1440px;
 
@@ -79,6 +83,23 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-neon: var(--neon);
+    --color-neon-core: var(--neon-core);
+    --color-neon-2: var(--neon-2);
+    --color-date: var(--date);
 
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
@@ -89,9 +110,52 @@
     * {
         @apply border-border;
     }
+    html {
+        font-family: var(--font-mono);
+    }
     body {
         @apply bg-background text-foreground;
     }
+    ::selection {
+        background: color-mix(in oklch, var(--neon) 35%, transparent);
+    }
+    :focus-visible {
+        outline: 1px solid var(--neon);
+        outline-offset: 2px;
+        box-shadow:
+            0 0 0 3px color-mix(in oklch, var(--neon) 30%, transparent),
+            0 0 14px color-mix(in oklch, var(--neon) 45%, transparent);
+    }
+    ::placeholder {
+        color: var(--muted-foreground);
+    }
+}
+
+/* Reading type: 15px Geist Mono at 1.7, text capped at 80ch. Cards, code
+   and tables keep the full column. Declared outside @layer so these beat
+   @tailwindcss/typography's own prose rules. */
+.prose {
+    font-size: 15px;
+    line-height: 1.7;
+}
+.prose :where(h1):not(:where(.not-prose, .not-prose *)) {
+    font-size: 30px;
+}
+.prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    font-size: 19px;
+}
+.prose
+    :where(p, ul, ol, h1, h2, h3, h4, blockquote):not(
+        :where(.not-prose, .not-prose *)
+    ) {
+    max-width: 80ch;
+}
+.prose :where(h2):not(:where(.not-prose, .not-prose *))::before {
+    content: '> ';
+    color: color-mix(in oklch, var(--neon) 70%, transparent);
+}
+.prose :where(pre):not(:where(.not-prose, .not-prose *)) {
+    font-size: 13px;
 }
 
 /* Heading permalinks appended by rehype-autolink-headings (see markdown.server.ts) */
@@ -117,15 +181,10 @@
     height: 0.8em;
 }
 
-/* Shiki dual-theme code blocks (see markdown.server.ts): spans carry
-   --shiki-light/--shiki-dark inline; pick one per theme. */
+/* Shiki code blocks (see markdown.server.ts): spans carry --shiki-dark
+   inline; the site is dark-only. */
 .shiki,
 .shiki span {
-    color: var(--shiki-light);
-    background-color: var(--shiki-light-bg);
-}
-.dark .shiki,
-.dark .shiki span {
     color: var(--shiki-dark);
     background-color: var(--shiki-dark-bg);
 }

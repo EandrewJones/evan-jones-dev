@@ -13,7 +13,7 @@ export const meta: Route.MetaFunction = () => [
 export default function NotFound() {
     return (
         <>
-            <h1 className="font-serif">Page not found</h1>
+            <h1>Page not found</h1>
             <p>The page you&apos;re looking for doesn&apos;t exist.</p>
         </>
     )

@@ -23,7 +23,7 @@ export default function ProfileInset() {
                         className={cn([
                             'mb-0.5 leading-6',
                             'text-base text-center text-primary',
-                            'font-serif font-semibold uppercase',
+                            'font-semibold uppercase tracking-[0.08em] text-xs',
                         ])}
                     >
                         Evan Jones

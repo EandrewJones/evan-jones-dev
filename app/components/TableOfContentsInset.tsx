@@ -16,7 +16,7 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
                     className={cn([
                         'leading-6',
                         'text-base text-center text-secondary-foreground',
-                        'font-serif font-semibold uppercase',
+                        'font-semibold uppercase tracking-[0.08em] text-xs',
                     ])}
                 >
                     On this page

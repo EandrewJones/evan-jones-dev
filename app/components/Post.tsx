@@ -6,7 +6,7 @@ import { calendarDate } from '~/lib/utils'
 export default function Post({ post }: { post: PostType }) {
     return (
         <>
-            <h1 className="mb-3 font-serif">{post.title}</h1>
+            <h1 className="mb-3">{post.title}</h1>
             <div className="mb-6 flex flex-col gap-1 text-sm md:mb-8">
                 <div className="flex flex-wrap items-center gap-2">
                     <Timer className="shrink-0 text-primary" size={15} />

@@ -20,7 +20,7 @@ export default function Posts({ posts }: Props) {
                         'm-0 p-0',
                         'border bg-card/40',
                         'transition-[transform,box-shadow] duration-300 ease-in-out hover:-translate-y-2 cursor-pointer',
-                        'shadow-lg hover:shadow-primary/30 dark:hover:shadow-primary/10',
+                        'shadow-lg hover:shadow-primary/10',
                     ])}
                 >
                     {/* flow-root contains the floated image when the text is shorter than it */}
@@ -45,7 +45,7 @@ export default function Posts({ posts }: Props) {
                             fit beside it (hyphenating on the narrowest screens),
                             and its bottom margin is small so lines that drop
                             below it clear the float and run full width. */}
-                        <strong className="mt-2 block font-serif text-xl hyphens-auto">
+                        <strong className="mt-2 block text-xl hyphens-auto">
                             {post.title}
                         </strong>
                         <p className="my-2 text-sm font-light">

@@ -62,7 +62,7 @@ export default function ResearchProjects({ projects }: Props) {
                                 )}
                             </span>
                         </span>
-                        <strong className="mt-2 block font-serif text-xl">
+                        <strong className="mt-2 block text-xl">
                             {project.title}
                         </strong>
                         {project.subtitle && (

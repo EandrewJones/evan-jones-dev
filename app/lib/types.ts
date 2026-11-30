@@ -20,19 +20,31 @@ export type Page = {
     html: string
 }
 
+export type PostSeries = {
+    name: string
+    /** 1-based position within the series. */
+    part: number
+}
+
 export type PostSummary = SearchableDocument & {
     slug: string
     publishedAt: string
     image?: ImageMeta
+    series?: PostSeries
+    /** Slugs from frontmatter `related`, checked against existing posts. */
+    related: string[]
 }
 
-export type Post = PostSummary & {
+export type Post = Omit<PostSummary, 'related'> & {
     html: string
     /** Plain-text opening of the body; the meta description fallback. */
     excerpt: string
     toc: TocEntry[]
     wordCount: number
     readingTime: number
+    /** The post after this one in its series, if it exists yet. */
+    next?: PostSummary
+    related: PostSummary[]
 }
 
 export type ResearchProject = SearchableDocument & {

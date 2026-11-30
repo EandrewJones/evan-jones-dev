@@ -8,6 +8,7 @@ import type {
     OpenSourceProject,
     Page,
     Post,
+    PostSeries,
     PostSummary,
     ResearchProject,
 } from '~/lib/types'
@@ -76,6 +77,18 @@ function stringList(entry: Entry, key: string): string[] {
     return Array.isArray(value) ? value.map(String) : []
 }
 
+function series(entry: Entry): PostSeries | undefined {
+    const name = optionalString(entry, 'series')
+    const part = entry.data.seriesPart
+    if (!name && part === undefined) return undefined
+    if (!name || !Number.isInteger(part) || (part as number) < 1) {
+        throw new Error(
+            `content/${entry.file}: "series" needs a name and "seriesPart" a whole number from 1`
+        )
+    }
+    return { name, part: part as number }
+}
+
 function imageMeta(src: string | undefined): ImageMeta | undefined {
     if (!src) return undefined
     const { width, height } = imageSize(
@@ -104,6 +117,8 @@ function toPostSummary(entry: Entry): PostSummary {
         publishedAt: requireString(entry, 'publishedAt'),
         image: imageMeta(optionalString(entry, 'image')),
         categories: stringList(entry, 'categories'),
+        series: series(entry),
+        related: stringList(entry, 'related'),
     }
 }
 
@@ -119,11 +134,32 @@ export async function getPost(slug: string): Promise<Post | null> {
     if (!fs.existsSync(file)) return null
 
     const entry = readEntry(file)
+    const summary = toPostSummary(entry)
+    const posts = getPosts()
+    const bySlug = new Map(posts.map(p => [p.slug, p]))
+    const related = summary.related.map(other => {
+        const post = bySlug.get(other)
+        if (!post || other === slug) {
+            throw new Error(
+                `content/${entry.file}: "related" names "${other}", which is not another post`
+            )
+        }
+        return post
+    })
+    const next =
+        summary.series &&
+        posts.find(
+            p =>
+                p.series?.name === summary.series!.name &&
+                p.series.part === summary.series!.part + 1
+        )
     const { html, text, toc, wordCount } = await renderMarkdown(entry.body, {
         demoteHeadings: true,
     })
     return {
-        ...toPostSummary(entry),
+        ...summary,
+        next,
+        related: related.filter(p => p.slug !== next?.slug),
         html,
         excerpt: excerpt(text),
         toc,

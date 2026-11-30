@@ -1,5 +1,6 @@
 import { RiEditLine, RiTimerLine } from '@remixicon/react'
 import Markdown from '~/components/Markdown'
+import PostFooter from '~/components/PostFooter'
 import type { Post as PostType } from '~/lib/types'
 import { calendarDate } from '~/lib/utils'
 
@@ -34,6 +35,7 @@ export default function Post({ post }: { post: PostType }) {
             )}
             {/* mt-0 on the first block keeps it flush with the floated image */}
             <Markdown html={post.html} className="[&>:first-child]:mt-0" />
+            <PostFooter post={post} />
         </>
     )
 }

@@ -20,7 +20,7 @@ export const pages = {
         path: '/',
         title: SITE_NAME,
         description:
-            "Evan Jones' personal site: musings on ops, software engineering, open source, and learning in public.",
+            "Evan Jones' personal site: musings on software engineering, open source, and learning in public.",
     },
     about: {
         path: '/about',
@@ -32,7 +32,7 @@ export const pages = {
         path: '/blog',
         title: `Blog | ${SITE_NAME}`,
         description:
-            'Posts by Evan Jones on software engineering, ops, front-end frameworks, and learning in public.',
+            'Writing by Evan Jones on ops, LLM and agent systems, distributed systems, design patterns in real code, engineering leadership, and learning in public.',
     },
     openSource: {
         path: '/open-source',

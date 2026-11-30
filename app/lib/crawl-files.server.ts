@@ -149,7 +149,7 @@ export async function llmsTxt() {
     return [
         `# ${AUTHOR.name}`,
         '',
-        `> Personal site of ${AUTHOR.name} (${SITE_HOST}): ${AUTHOR.jobTitle.toLowerCase()} at ${AUTHOR.worksFor.name} (${AUTHOR.worksFor.url}), a former startup founder and former Apache Flagon maintainer with a background in political science. He writes about software engineering, ops and learning in public, and lists his open source work and academic research.`,
+        `> Personal site of ${AUTHOR.name} (${SITE_HOST}): ${AUTHOR.jobTitle.toLowerCase()} at ${AUTHOR.worksFor.name} (${AUTHOR.worksFor.url}), a former startup founder and former Apache Flagon maintainer with a background in political science. He writes about software engineering, distributed systems, ops and learning in public, and lists his open source work and academic research.`,
         '',
         'Every page is static HTML; the links below are canonical URLs.',
         '',

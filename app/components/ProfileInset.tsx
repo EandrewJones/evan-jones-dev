@@ -35,7 +35,7 @@ const CARDS: Card[] = [
         image: Coco,
         moves: [
             { name: 'Hug', text: 'showers her pack with love' },
-            { name: 'PyrSwipe', text: 'paw swat until the pets resume' },
+            { name: 'Pyr Paw', text: 'paw swat until the pets resume' },
             { name: 'Burp', text: 'pre-burps for turkey & chicken' },
         ],
         footer: 'Chief Morale Officer',
@@ -43,7 +43,7 @@ const CARDS: Card[] = [
     {
         who: 'bryce',
         name: 'Bryce',
-        type: 'Cat',
+        type: 'Soulmate',
         image: Bryce,
         moves: [
             { name: 'Keyboard Nap', text: 'blocks all deploys' },

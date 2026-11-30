@@ -1,16 +1,18 @@
 import { RiArrowLeftLine, RiArrowRightLine } from '@remixicon/react'
-import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
+import { type KeyboardEvent, useRef, useState } from 'react'
 import Bryce from '~/images/bryce-headshot.jpg'
 import Coco from '~/images/coco-headshot.jpg'
 import Headshot from '~/images/evan-headshot.jpg'
 import { cn } from '~/lib/utils'
+
+type Move = { name: string; text: string }
 
 type Card = {
     who: string
     name: string
     type: string
     image: string
-    body: ReactNode
+    moves: Move[]
     footer: string
 }
 
@@ -20,27 +22,10 @@ const CARDS: Card[] = [
         name: 'Evan Jones',
         type: 'Engineer',
         image: Headshot,
-        body: (
-            <>
-                <p className="m-0 text-[12px] leading-snug text-foreground">
-                    Founding Senior Staff Engineer @{' '}
-                    <a
-                        href="https://tryhoma.com"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold text-muted-foreground no-underline transition-[color] hover:text-neon"
-                        // a link inside the card opens, it doesn't flip
-                        onClick={event => event.stopPropagation()}
-                    >
-                        Homa
-                    </a>
-                </p>
-                <p className="m-0 text-[11px] leading-snug text-muted-foreground">
-                    Former SWE at ARLIS, QuestStudio. Animal dad. Bonafide
-                    political science nerd.
-                </p>
-            </>
-        ),
+        moves: [
+            { name: 'Ship It', text: 'builds tools for people' },
+            { name: 'Ops Mindset', text: 'automates anything done twice' },
+        ],
         footer: 'evanjones.dev',
     },
     {
@@ -48,22 +33,10 @@ const CARDS: Card[] = [
         name: 'Coco',
         type: 'Good Dog',
         image: Coco,
-        body: (
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[11px] leading-snug">
-                <li className="m-0 p-0">
-                    <b className="text-foreground">Zoomies</b>{' '}
-                    <span className="text-muted-foreground">
-                        · sudden laps of the yard
-                    </span>
-                </li>
-                <li className="m-0 p-0">
-                    <b className="text-foreground">Fetch</b>{' '}
-                    <span className="text-muted-foreground">
-                        · never once dropped it
-                    </span>
-                </li>
-            </ul>
-        ),
+        moves: [
+            { name: 'Zoomies', text: 'sudden laps of the yard' },
+            { name: 'Fetch', text: 'never once dropped it' },
+        ],
         footer: 'Chief Morale Officer',
     },
     {
@@ -71,22 +44,10 @@ const CARDS: Card[] = [
         name: 'Bryce',
         type: 'Cat',
         image: Bryce,
-        body: (
-            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[11px] leading-snug">
-                <li className="m-0 p-0">
-                    <b className="text-foreground">Keyboard Nap</b>{' '}
-                    <span className="text-muted-foreground">
-                        · blocks all deploys
-                    </span>
-                </li>
-                <li className="m-0 p-0">
-                    <b className="text-foreground">Gravity Test</b>{' '}
-                    <span className="text-muted-foreground">
-                        · anything on a desk
-                    </span>
-                </li>
-            </ul>
-        ),
+        moves: [
+            { name: 'Keyboard Nap', text: 'blocks all deploys' },
+            { name: 'Gravity Test', text: 'anything on a desk' },
+        ],
         footer: 'Head of Code Review',
     },
 ]
@@ -196,9 +157,18 @@ export default function ProfileInset() {
                                     decoding="async"
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5">
-                                {card.body}
-                            </div>
+                            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-[11px] leading-snug">
+                                {card.moves.map(move => (
+                                    <li key={move.name} className="m-0 p-0">
+                                        <b className="text-foreground">
+                                            {move.name}
+                                        </b>{' '}
+                                        <span className="text-muted-foreground">
+                                            · {move.text}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
                             <footer className="mt-auto flex justify-between text-[10px] text-muted-foreground">
                                 <span>{card.footer}</span>
                                 <span>

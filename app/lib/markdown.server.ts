@@ -46,7 +46,8 @@ const collectText =
     (sink: { text: string }): Plugin<[], MdastRoot> =>
     () =>
     tree => {
-        sink.text = mdastToString(tree)
+        // Join blocks with blank lines so paragraphs don't run together
+        sink.text = tree.children.map(node => mdastToString(node)).join('\n\n')
     }
 
 // Post pages render their own <h1> title, so body headings shift down one

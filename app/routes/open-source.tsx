@@ -29,7 +29,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
     {
         name: 'keywords',
         content:
-            'open source software, user instrumentation, Kubernetes, telemetry, rust, python, bayesian non-parametrics',
+            'open source software, object storage, byzantine fault recovery, data provenance, user instrumentation, Kubernetes, telemetry, rust, python, bayesian non-parametrics',
     },
 ]
 

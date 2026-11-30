@@ -14,7 +14,11 @@ _Part 4 of a series on commit, written while building [CambiumDB](https://github
 
 John Ousterhout's [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php) has a chapter called "Design It Twice." The advice is simple: before you commit to a design, sketch a second, very different one and compare them. Your first idea is rarely your best, and you can't tell until you have something to compare it with.
 
-I didn't do that when I started CambiumDB. I built the first design, lived with it through two rounds of correctness fixes ([part 3](/blog/s3-if-match-is-not-a-version-check) is one of them), and only then sat down and designed it a second time. In hindsight, that order wasn't all bad. The bugs were the research. I couldn't have written the comparison below before I knew where the first design broke.
+In theory, that's great advice. In practice, it only works when the problem is clearly defined. Most first designs do involve brainstorming a few options. But a lot of software engineering is learning about the problem as you build it. You have to implement something and test it to find the sharp corners, the right API ergonomics, and the requirements nobody wrote down. So when I say "design it twice," I've come to accept it usually means the "aha" moment about the right design comes after the first one has been running for a while.
+
+That's what happened with CambiumDB. It didn't start as CambiumDB. It started at Homa as a prototype for a very different problem, and for that problem it was well tested and did its job. When we went a different direction, I took it over as a side project for fun. Since then the use case and goals have kept moving, and the design has had to move with them.
+
+So I didn't design it twice up front. I built the first design, lived with it through two rounds of correctness fixes ([part 3](/blog/s3-if-match-is-not-a-version-check) is one of them), and only then sat down and designed it a second time. The bugs were the research. I couldn't have written the comparison below before I knew where the first design broke.
 
 ## What CambiumDB has to do
 

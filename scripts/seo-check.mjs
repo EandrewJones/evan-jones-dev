@@ -40,6 +40,18 @@ const decode = s =>
         .replace(/&quot;/g, '"')
         .replace(/&amp;/g, '&')
 
+// RFC 2606 / 6761 reserved names: a link to one is a placeholder the copy or
+// metadata forgot to replace (in a page, JSON-LD or a crawl file).
+const PLACEHOLDER_HOST =
+    /^(?:[a-z0-9-]+\.)*(?:example(?:\.(?:com|net|org))?|test|invalid|localhost)$/i
+const placeholderUrls = text => [
+    ...new Set(
+        [...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)]
+            .filter(m => PLACEHOLDER_HOST.test(m[1]))
+            .map(m => m[0])
+    ),
+]
+
 const files = fs
     .readdirSync(root, { recursive: true, encoding: 'utf8' })
     .filter(f => f.endsWith('.html') && f !== '__spa-fallback.html')
@@ -138,6 +150,7 @@ for (const f of files) {
         fail(f, `${headings.filter(h => h === 1).length} <h1> elements`)
     const skip = headings.find((h, i) => i && h > headings[i - 1] + 1)
     if (skip) warn(f, `heading levels skip (sequence ${headings.join(',')})`)
+    for (const u of placeholderUrls(html)) warn(f, `placeholder URL ${u}`)
 }
 
 const pages = files
@@ -164,6 +177,11 @@ for (const u of sitemap)
 const rss = fs.readFileSync(path.join(root, 'rss.xml'), 'utf8')
 for (const u of sitemap.filter(u => /\/blog\/.+/.test(u)))
     if (!rss.includes(`<link>${u}</link>`)) fail('rss.xml', `${u} missing`)
+for (const [f, text] of [
+    ['llms.txt', llms],
+    ['rss.xml', rss],
+])
+    for (const u of placeholderUrls(text)) warn(f, `placeholder URL ${u}`)
 
 console.log(
     `\n${files.length} pages, ${sitemap.length} sitemap URLs: ${failures} failures, ${warnings} warnings`

@@ -1,7 +1,7 @@
 ---
 title: "CambiumDB"
 role: "Author (early development)"
-github: "https://github.com/EandrewJones/grovefs"
+github: "https://github.com/EandrewJones/cambiumdb"
 active: true
 priority: 0
 categories:

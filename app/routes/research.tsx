@@ -32,20 +32,27 @@ export default function Research({ loaderData }: Route.ComponentProps) {
     const { intro, projects, tags } = loaderData
     const search = useCategorySearch(projects, tags)
 
+    // The aside's panel at xl and up; a compact search + tag dropdown above
+    // the list below that.
+    const filterProps = {
+        tags,
+        toggleTag: search.toggleTag,
+        queryValue: search.queryValue,
+        setQuery: search.setQuery,
+        searchQuery: search.query,
+        visibleTags: search.visibleTags,
+        searchPlaceholder: 'Search projects',
+    }
+
     return (
         <>
             <Markdown html={intro} />
+            <div className="not-prose my-6 xl:hidden">
+                <CategorySearchAndFilter {...filterProps} compact />
+            </div>
             <ResearchProjects projects={search.matches} />
             <Aside>
-                <CategorySearchAndFilter
-                    tags={tags}
-                    toggleTag={search.toggleTag}
-                    queryValue={search.queryValue}
-                    setQuery={search.setQuery}
-                    searchQuery={search.query}
-                    visibleTags={search.visibleTags}
-                    searchPlaceholder="Search projects"
-                />
+                <CategorySearchAndFilter {...filterProps} />
             </Aside>
         </>
     )

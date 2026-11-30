@@ -28,19 +28,26 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
     const { intro, posts, tags } = loaderData
     const search = useCategorySearch(posts, tags)
 
+    // The aside's panel at xl and up; a compact search + tag dropdown above
+    // the list below that.
+    const filterProps = {
+        tags,
+        toggleTag: search.toggleTag,
+        queryValue: search.queryValue,
+        setQuery: search.setQuery,
+        searchQuery: search.query,
+        visibleTags: search.visibleTags,
+    }
+
     return (
         <>
             <Markdown html={intro} />
+            <div className="not-prose my-6 xl:hidden">
+                <CategorySearchAndFilter {...filterProps} compact />
+            </div>
             <Posts posts={search.matches} />
             <Aside>
-                <CategorySearchAndFilter
-                    tags={tags}
-                    toggleTag={search.toggleTag}
-                    queryValue={search.queryValue}
-                    setQuery={search.setQuery}
-                    searchQuery={search.query}
-                    visibleTags={search.visibleTags}
-                />
+                <CategorySearchAndFilter {...filterProps} />
             </Aside>
         </>
     )

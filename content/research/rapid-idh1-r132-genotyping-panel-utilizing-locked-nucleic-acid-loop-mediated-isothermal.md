@@ -7,9 +7,7 @@ datePublished: "2024-02-21"
 link: "https://doi.org/10.1093/biomethods/bpae012"
 image: "/images/content/rapid-idh1-r132-genotyping-panel-utilizing-locked-nucleic-acid-loop-mediated-isothermal.png"
 categories:
-  - "Nucleic Acid Modification"
-  - "Genomics and Polymorphism"
-  - "Mutation Detection"
+  - "Genomics"
 ---
 
 While the detection of [single-nucleotide variants](https://www.cancer.gov/publications/dictionaries/genetics-dictionary/def/single-nucleotide-variant) (SNVs) is important for evaluating human health and disease, most genotyping methods require a nucleic acid extraction step and lengthy analytical times. Here, we present a protocol which utilizes the integration of [locked nucleic acids](https://en.wikipedia.org/wiki/Locked_nucleic_acid) (LNAs) into self-annealing loop primers for the allelic discrimination of five [isocitrate dehydrogenase 1 R132](https://ckb.jax.org/geneVariant/show?geneVariantId=1228) (IDH1-R132) variants using [loop-mediated isothermal amplification](https://www.thermofisher.com/us/en/home/life-science/pcr/isothermal-nucleic-acid-amplification/loop-mediated-isothermal-amplification.html) (LAMP).

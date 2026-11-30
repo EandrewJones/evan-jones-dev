@@ -17,19 +17,20 @@
 :root {
     color-scheme: dark;
     --background: oklch(0.145 0.008 326);
-    --foreground: oklch(0.985 0 0);
+    /* softened from near-white (0.985): easier on the eyes on near-black, 14.7:1 */
+    --foreground: oklch(0.9 0.006 326);
     --card: oklch(0.212 0.019 322.12);
-    --card-foreground: oklch(0.985 0 0);
+    --card-foreground: oklch(0.9 0.006 326);
     --popover: oklch(0.212 0.019 322.12);
-    --popover-foreground: oklch(0.985 0 0);
+    --popover-foreground: oklch(0.9 0.006 326);
     --primary: oklch(0.452 0.211 324.591);
     --primary-foreground: oklch(0.977 0.017 320.058);
     --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
+    --secondary-foreground: oklch(0.9 0.006 326);
     --muted: oklch(0.263 0.024 320.12);
     --muted-foreground: oklch(0.711 0.019 323.02);
     --accent: oklch(0.263 0.024 320.12);
-    --accent-foreground: oklch(0.985 0 0);
+    --accent-foreground: oklch(0.9 0.006 326);
     --destructive: oklch(0.704 0.191 22.216);
     --destructive-foreground: oklch(0.985 0 0);
     --border: oklch(1 0 0 / 10%);
@@ -45,11 +46,11 @@
     --chart-5: oklch(0.525 0.223 3.958);
 
     --sidebar: oklch(0.212 0.019 322.12);
-    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.9 0.006 326);
     --sidebar-primary: oklch(0.667 0.295 322.15);
     --sidebar-primary-foreground: oklch(0.977 0.017 320.058);
     --sidebar-accent: oklch(0.263 0.024 320.12);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-accent-foreground: oklch(0.9 0.006 326);
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.542 0.034 322.5);
 
@@ -156,6 +157,17 @@
     a:not(.heading-anchor):not(:where(.not-prose, .not-prose *)):hover {
     color: var(--neon-core);
     text-shadow: 0 0 8px var(--neon);
+}
+
+/* Prose colours follow the softened foreground; headings, links and bold a
+   step brighter for hierarchy (the typography plugin defaults them to white). */
+.prose-invert {
+    --tw-prose-invert-body: var(--foreground);
+    --tw-prose-invert-headings: oklch(0.94 0.004 326);
+    --tw-prose-invert-links: oklch(0.94 0.004 326);
+    --tw-prose-invert-bold: oklch(0.94 0.004 326);
+    --tw-prose-invert-quotes: var(--foreground);
+    --tw-prose-invert-code: oklch(0.94 0.004 326);
 }
 
 /* Reading type: 15px Geist Mono at 1.7, text capped at 80ch. Cards, code
@@ -412,24 +424,38 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    /* Keep drops at 30% over the main column. RainGlass sets --text-l and
-       --text-r from <main>'s position; the fallbacks cover the first frame. */
+    /* RainGlass sets --text-l and --text-r from <main>'s edges; the
+       fallbacks cover the first frame. */
     --text-l: 36%;
     --text-r: 64%;
+}
+/* Fade only the drops (never the haze, which would leave visible bands) to
+   30% over the main column, with long soft ramps so there is no edge. */
+.atmo-rain .atmo-drops {
     mask: linear-gradient(
         to right,
         #000 0,
-        #000 max(0px, calc(var(--text-l) - 4rem)),
+        #000 max(0px, calc(var(--text-l) - 12rem)),
+        rgb(0 0 0 / 0.6) max(0px, calc(var(--text-l) - 6rem)),
         rgb(0 0 0 / 0.3) var(--text-l),
         rgb(0 0 0 / 0.3) var(--text-r),
-        #000 min(100%, calc(var(--text-r) + 4rem)),
+        rgb(0 0 0 / 0.6) min(100%, calc(var(--text-r) + 6rem)),
+        #000 min(100%, calc(var(--text-r) + 12rem)),
         #000 100%
     );
+}
+/* On phones the fog is a static glow: no blur, no drift, which spares the GPU
+   a full-screen blurred layer redrawn every frame. */
+@media (max-width: 47.99rem) {
+    .atmo-fog {
+        filter: none;
+        animation: none;
+    }
 }
 /* On phones the text spans the full width, so the whole layer stays at the
    reading-column strength. */
 @media (max-width: 47.99rem) {
-    .atmo-rain {
+    .atmo-rain .atmo-drops {
         mask: none;
         opacity: 0.3;
     }

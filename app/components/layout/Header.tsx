@@ -1,15 +1,8 @@
-import { RiCloseLine, RiMenuLine } from '@remixicon/react'
 import { Logo } from '~/components/brand/Logo'
 import { RainSign } from '~/components/brand/RainSign'
-import { Button } from '~/components/ui/button'
 import { cn } from '~/lib/utils'
 
-type Props = {
-    navOpen: boolean
-    onToggleNav: () => void
-}
-
-export function Header({ navOpen, onToggleNav }: Props) {
+export function Header() {
     return (
         <header
             className={cn([
@@ -22,28 +15,7 @@ export function Header({ navOpen, onToggleNav }: Props) {
                 <div className="mx-4 h-full lg:mx-0 lg:px-8">
                     <div className="relative flex h-full items-center justify-between">
                         <Logo />
-                        <div className="flex items-center gap-3">
-                            <RainSign />
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="size-10 lg:hidden"
-                                onClick={onToggleNav}
-                                aria-expanded={navOpen}
-                                aria-controls="sidebar"
-                                aria-label={
-                                    navOpen
-                                        ? 'Close navigation'
-                                        : 'Open navigation'
-                                }
-                            >
-                                {navOpen ? (
-                                    <RiCloseLine className="size-[1.4rem]" />
-                                ) : (
-                                    <RiMenuLine className="size-[1.4rem]" />
-                                )}
-                            </Button>
-                        </div>
+                        <RainSign />
                     </div>
                 </div>
             </div>

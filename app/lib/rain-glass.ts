@@ -94,8 +94,9 @@ function dropSprite(tint: string): HTMLCanvasElement {
     return c
 }
 
-function makeCanvas(): HTMLCanvasElement {
+function makeCanvas(className: string): HTMLCanvasElement {
     const c = document.createElement('canvas')
+    c.className = className
     c.setAttribute('aria-hidden', 'true')
     c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
     return c
@@ -106,8 +107,8 @@ export function createRainGlass(
     box: HTMLElement,
     opts: RainGlassOptions
 ): { destroy(): void } {
-    const hazeC = makeCanvas()
-    const dropC = makeCanvas()
+    const hazeC = makeCanvas('atmo-haze')
+    const dropC = makeCanvas('atmo-drops')
     box.append(hazeC, dropC)
     const f = hazeC.getContext('2d')!
     const g = dropC.getContext('2d')!
@@ -313,8 +314,9 @@ export function createRainGlass(
     }
 
     const observer = new ResizeObserver(resize)
+    // observe() fires the callback once right away, which does the first
+    // sizing, warm-up and draw; calling resize() here too would do it twice.
     observer.observe(box)
-    resize()
     document.addEventListener('visibilitychange', onVisibility)
     if (!document.hidden) start()
 

@@ -23,8 +23,9 @@ const CARDS: Card[] = [
         type: 'Engineer',
         image: Headshot,
         moves: [
-            { name: 'Ship It', text: 'builds tools for people' },
+            { name: 'Ship It', text: 'builds safe systems, faster' },
             { name: 'Ops Mindset', text: 'automates anything done twice' },
+            { name: 'Design Twice', text: 'wrong approach, try again' },
         ],
         footer: 'Founding Eng @Homa',
     },

@@ -2,6 +2,7 @@
 title: "mmBPFA"
 role: "Author"
 github: "https://github.com/EandrewJones/mmBPFA"
+active: false
 priority: 4
 image: "/images/content/mmbpfa.png"
 categories:

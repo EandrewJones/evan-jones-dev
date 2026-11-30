@@ -1,1 +1,1 @@
-Below are open source projects I've either created myself or contribute to on a regular basis. Some, such as Apache Flagon, I maintain as part of my day job. Others I contribute to for pleasure.
+These are open source projects I've built or contributed to. Some, like Apache Flagon, I maintained as part of my job at ARLIS. Others I worked on for fun. If I had more time, I would find my way back to Kubernetes.

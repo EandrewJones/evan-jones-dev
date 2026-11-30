@@ -1,8 +1,9 @@
 ---
 title: "Kubernetes Serving Working Group"
-role: "Member"
+role: "Former member"
 organization: "Cloud Native Computing Foundation"
-github: "https://github.com/kubernetes/community/tree/master/wg-serving"
+github: "https://github.com/kubernetes/community/tree/master/archive/wg-serving"
+active: false
 priority: 3
 categories:
   - "Kubernetes"
@@ -11,8 +12,8 @@ categories:
   - "Ops"
 ---
 
-The serving working group discusses and enhances serving workloads on Kubernetes, specifically focusing on hardware-accelerated AI/ML inference. Focus centers on the novel challenges of compute-intensive online inference.
+The serving working group discussed and enhanced serving workloads on Kubernetes, specifically focusing on hardware-accelerated AI/ML inference and the novel challenges of compute-intensive online inference.
 
-Our current scope is primarily limited to improving the ecosystem for deploying and operating LLM-based inference platforms such as [Huggingface TGI](https://github.com/huggingface/text-generation-inference), [vLLM](https://docs.vllm.ai/en/stable/), and [Nvidia TensorRT-LLM](https://github.com/triton-inference-server/tensorrtllm_backend). As time advances, scope will expand to include other modes of AI/ML inference.
+Its scope centered on improving the ecosystem for deploying and operating LLM-based inference platforms such as [Huggingface TGI](https://github.com/huggingface/text-generation-inference), [vLLM](https://docs.vllm.ai/en/stable/), and [Nvidia TensorRT-LLM](https://github.com/triton-inference-server/tensorrtllm_backend).
 
-Interested in LLMs, K8s, MLOps, or all of the above? [Join us](https://groups.google.com/a/kubernetes.io/g/wg-serving)!
+The working group wrapped up and was [archived](https://github.com/kubernetes/community/tree/master/archive/wg-serving) in February 2026.

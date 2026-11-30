@@ -1,7 +1,8 @@
 ---
 title: "LangChain"
-role: "Contributor"
+role: "Former contributor"
 github: "https://github.com/langchain-ai/langchain"
+active: false
 priority: 5
 categories:
   - "Python"

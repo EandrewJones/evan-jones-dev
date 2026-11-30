@@ -2,22 +2,24 @@ Welcome to my personal site.
 
 ### The "What"
 
-What will you find here? This is a place for me to:
+This is a place for me to:
 
-- Share musings on "Ops", engineering, business tech strategy, startups, and more
 - Write about things I've done or learned; mostly software engineering with some other stuff sprinkled in
 - Learn publicly
+- Share what I an working on now and in the past
+- Celebrate my amazing pets
 
-In other words, this website is **self-serving**. Maybe you'll find value here. If so, great. If not, leave?
+In other words, this website is **self-serving**. If you find value here, that's just a bonus.
 
 ### The "Why"
 
-When I first decided to build this site in 2024, I had just thrown in the towel on a startup company I founded and invested two years in, QuestStudio. I longed for a new entrepreneurial endeavor to fill the hole and thought I'd start a newsletter to scratch the itch. This website was going to be that.
+The rise of AI has completely rewritten the book on what it means to be a software engineer, especially in our day-to-day roles. Like many of of us, I am of two minds.
 
-However, I realized I needed an outlet that was not predicated purely on fulfilling a business goal. Most people suck at intentional brand building. Me included. It's too easy to mimic others and come off as inauthentic.
+On the one hand, I was an early adopter and have been both building LLM-centric software since late 2021 and using the technology itself to help write software. I love shipping faster than ever and finsihing pull requests from my phone while I walk Coco.
 
-Recently, I heard [Dax Raad](https://twitter.com/thdxr) say:
+On the other hand, AI agents are stealing parts of the craft I love most and hurting my critical thinking skills. Agent fatigue is real. My role has shifted more towards engineering the harnesses and systems-of-systems that ensure a) AI agents are writing safe, correct code; b) my overall outputs are aligned with our business goals; and c) the systems can scale and adapt as our business does. At the end of the day, it's still an engineering problem. And do not get me wrong, there are still plenty of large scale projects that require careful planning and human brain power.
 
-> when you start to do things more publicly---you know just talking about your work, talking about just things---you have to learn to be yourself...it's surprisingly hard to be yourself. And it takes a very long time before you start to be yourself. The closer you get to that, that's when things start to work really well.
+That said, as AI agents become more powerful and the systems we build around them to automate our work becomes more reliable, collaborating with them becomes more like a [system 1 thinking task than system 2](https://thedecisionlab.com/reference-guide/philosophy/system-1-and-system-2-thinking) (not true for all tasks, but many). I believe it is more important than ever to have a place to put away the AI and engage in system 2 thinking. Old school reading and writing is still undefeated on that front.
 
-This website is a way to practice being myself.
+
+

@@ -6,12 +6,12 @@ React 19, and Tailwind CSS 4. Content is markdown in `content/`.
 ## Develop
 
 ```sh
-nvm use             # Node 22.22+ (see ../.nvmrc)
+nvm use             # Node 22.22+ (see .nvmrc)
 pnpm install
 pnpm dev            # http://localhost:5173
 pnpm build          # static site → build/client
 pnpm preview        # serve build/client locally on :3000
-pnpm typecheck      # react-router typegen && tsc
+pnpm typecheck      # react-router typegen && tsrs
 pnpm lint
 pnpm format
 ```

@@ -1,4 +1,8 @@
-@import 'tailwindcss';
+/* Scan only the code and content for class names, not docs at the repo root
+   (CLAUDE.md, README.md mention utilities in prose). */
+@import 'tailwindcss' source(none);
+@source '../app';
+@source '../content';
 @import 'tw-animate-css';
 @plugin '@tailwindcss/typography';
 

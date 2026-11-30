@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository layout
 
-Personal site for evanjones.dev. One project, in `website/` — there is **no root package.json**, so `cd website` first. It is a fully static site: React Router 8 (framework mode, `ssr: false` + prerender), React 19, Tailwind CSS 4, TypeScript. Content is markdown in `website/content/`; there is no CMS.
+Personal site for evanjones.dev: a single project at the repo root (it used to live in `website/` beside a Sanity studio). It is a fully static site: React Router 8 (framework mode, `ssr: false` + prerender), React 19, Tailwind CSS 4, TypeScript. Content is markdown in `content/`; there is no CMS.
 
 Toolchain: Node ≥ 22.22 (`.nvmrc` at the repo root — run `nvm use`) and **pnpm** (`pnpm-lock.yaml`; `packageManager` pinned in `package.json`).
 
@@ -13,7 +13,6 @@ There are no tests and no CI config in this repo.
 ## Commands
 
 ```sh
-cd website
 pnpm install
 pnpm dev          # react-router dev → http://localhost:5173 (client-rendered; no hydration happens here)
 pnpm build        # react-router build → static site in build/client (HTML + .data per route)
@@ -65,8 +64,8 @@ List pages (`blog`, `research`, `open-source`) share `useCategorySearch(items, t
 
 ## Conventions
 
-- Path alias `~/` → `website/app/`. `tsconfig` has `verbatimModuleSyntax`, so type-only imports must use `import type`.
-- oxfmt (`website/.oxfmtrc.json`, Prettier-compatible): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols. `embeddedLanguageFormatting` is `off` so code samples and YAML frontmatter in `content/` are never rewritten — formatting them would change published posts.
-- oxlint (`website/.oxlintrc.json`) was migrated rule-for-rule from the old ESLint config (`@eslint/js` recommended, `typescript-eslint` recommended, React hooks + React Compiler rules) with `typescript/no-explicit-any` off. It prints nothing when clean. Type checking uses `tsrs`; the `typescript` package stays installed because React Router's tooling needs it, and `npx tsc` is still TypeScript 5.x, so call `tsrs` explicitly.
+- Path alias `~/` → `app/`. `tsconfig` has `verbatimModuleSyntax`, so type-only imports must use `import type`.
+- oxfmt (`.oxfmtrc.json`, Prettier-compatible): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols. `embeddedLanguageFormatting` is `off` so code samples and YAML frontmatter in `content/` are never rewritten — formatting them would change published posts.
+- oxlint (`.oxlintrc.json`) was migrated rule-for-rule from the old ESLint config (`@eslint/js` recommended, `typescript-eslint` recommended, React hooks + React Compiler rules) with `typescript/no-explicit-any` off. It prints nothing when clean. Type checking uses `tsrs`; the `typescript` package stays installed because React Router's tooling needs it, and `npx tsc` is still TypeScript 5.x, so call `tsrs` explicitly.
 - Commit messages follow Conventional Commits with a scope, e.g. `feat(content): ...`, `fix(blog): ...`, `build(deps): ...`.
 - Deploy target is the `build/client` directory on a static host (Cloudflare Pages). Unknown paths must be served `404.html` (Pages does this automatically when the file exists), which `buildEnd` in `react-router.config.ts` copies from the prerendered catch-all route `routes/not-found.tsx`. Don't serve `__spa-fallback.html` for unknown paths: it is the shell rendered at `/`, so it fails hydration there and resets the theme. `pnpm preview` serves `404.html` as its fallback to match.

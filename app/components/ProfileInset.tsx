@@ -26,7 +26,7 @@ const CARDS: Card[] = [
             { name: 'Ship It', text: 'builds tools for people' },
             { name: 'Ops Mindset', text: 'automates anything done twice' },
         ],
-        footer: 'evanjones.dev',
+        footer: 'Founding Sr Staff @ Homa',
     },
     {
         who: 'coco',

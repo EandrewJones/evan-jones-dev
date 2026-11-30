@@ -127,7 +127,12 @@ function toPostSummary(entry: Entry): PostSummary {
 export function getPosts(): PostSummary[] {
     return readCollection('posts')
         .map(toPostSummary)
-        .sort((a, b) => byDateDesc(a.publishedAt, b.publishedAt))
+        .sort(
+            (a, b) =>
+                byDateDesc(a.publishedAt, b.publishedAt) ||
+                // Series parts published together list newest part first.
+                (b.series?.part ?? 0) - (a.series?.part ?? 0)
+        )
 }
 
 export async function getPost(slug: string): Promise<Post | null> {

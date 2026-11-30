@@ -1,7 +1,7 @@
 ---
 title: "Commit Protocols: A Literature Tour"
 description: "Fifty years of commit protocols and the databases built on them, classified by one question: who writes the decision record, and where does it live?"
-publishedAt: "2026-12-08"
+publishedAt: "2026-11-30"
 series: "Commit protocols"
 seriesPart: 2
 categories:

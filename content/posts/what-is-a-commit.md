@@ -1,7 +1,7 @@
 ---
 title: "What Is a Commit, Really?"
 description: "Every commit is one ordered decision record, and any store with a conditional write can hold it. A ground-up explanation, built from writers, crashes and disks."
-publishedAt: "2026-12-01"
+publishedAt: "2026-11-30"
 series: "Commit protocols"
 seriesPart: 1
 categories:

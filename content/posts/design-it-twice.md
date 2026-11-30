@@ -95,7 +95,7 @@ B wins on correctness and requirements. It isn't free, and the honest list of wh
 4. **Instant freshness everywhere.** Pub/sub invalidation is near-instant (when it works). In B, instances other than the owner are as fresh as their last read of the log, unless they ask the owner.
 5. **Familiarity.** "A Redis cache in front of S3" is easy to explain. "Namespace owners with leases over a log on S3" is the same shape as SlateDB and turbopuffer, but fewer people have run one.
 
-A few things look like losses and aren't. A's 9 MB write limit exists because of Redis request limits. Its listings can be incomplete, while the owner's index is complete. And today, if Redis is down at startup, the service is down.
+A few things look like losses and aren't. A's 9 MB write limit was headroom under Upstash's 10 MB request limit, the managed Redis I was using; Redis itself allows far larger values. Its listings can be incomplete, while the owner's index is complete. And today, if Redis is down at startup, the service is down.
 
 ## The numbers
 

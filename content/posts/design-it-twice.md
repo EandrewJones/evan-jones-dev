@@ -103,7 +103,7 @@ I measured the parts of B that the comparison depended on before deciding:
 
 - **One create-only `PUT` of 4 KiB, p50:** 26.5 ms on S3 Standard, 7.4 ms on S3 Express One Zone, 1.6 ms on a local SeaweedFS.
 - **Group commit with a 10 ms batch window, acknowledged p50/p99:** 44/83 ms on S3 Standard, 17/27 ms on Express. That's about the same as A's `HEAD` + `PUT` for one path, and much better for a write that touches several.
-- **Serial commits per namespace:** about 40 per second on S3 Standard and 138 on Express, each carrying a whole batch. That's higher than the ~15 per second from part 1 because each commit creates a new key instead of replacing one object.
+- **Serial commits per namespace:** about 40 per second on S3 Standard and 138 on Express, each carrying a whole batch. That's well above the ~15 per second quoted in part 1, which came from a benchmark of a different operation, compare-and-swap on one object. [Part 5](/blog/measuring-a-log-on-object-storage) has the details.
 - **Cold start at 1 million paths** (load the checkpoint, replay the rest of the log): 1.09 s on S3 Standard, 0.72 s on Express.
 
 The protocol is the same on every backend. Only the latency changes, so the batch window is a setting, not a code path.

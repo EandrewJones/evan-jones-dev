@@ -5,14 +5,14 @@ publishedAt: "2026-12-01"
 categories:
   - "Distributed Systems"
   - "Databases"
-  - "GroveFS"
+  - "CambiumDB"
 ---
 
-_Part 1 of a series on commit, written while building [GroveFS](https://github.com/EandrewJones/grovefs)._
+_Part 1 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs)._
 
 ## Why I'm reading about commit again
 
-GroveFS started as a side project inspired by a use case at Homa. The idea was simple enough: put a cache in front of S3. An in-process cache, Redis behind it, pub/sub to invalidate, and S3's conditional writes as the point where a write actually lands. I borrowed a lot of the shape from JuiceFS.
+CambiumDB started as a side project inspired by a use case at Homa. The idea was simple enough: put a cache in front of S3. An in-process cache, Redis behind it, pub/sub to invalidate, and S3's conditional writes as the point where a write actually lands. I borrowed a lot of the shape from [JuiceFS](https://juicefs.com).
 
 Then the bugs started. The first one was subtle enough that it gets [its own post](/blog/s3-if-match-is-not-a-version-check) later in this series. The short version: two writers could both be told they won the same write. I fixed it. Then I fixed the next one, and the one after that. Somewhere around the third fix I noticed they were all the same bug. Several layers were each keeping their own idea of "the current version," and those ideas drifted apart.
 
@@ -123,4 +123,4 @@ There's a catch, and it's what the rest of this series is about. Each conditiona
 
 A commit isn't a protocol. It's one ordered, durable record of a decision, written by one authority. Two-phase commit, Paxos, Raft, and every table format on S3 are all different answers to the same two questions: who gets to write that record, and what happens when they disappear.
 
-Once I saw it that way, GroveFS's bugs stopped looking like five problems. It was one problem: several layers each thought they were the authority.
+Once I saw it that way, CambiumDB's bugs stopped looking like five problems. It was one problem: several layers each thought they were the authority.

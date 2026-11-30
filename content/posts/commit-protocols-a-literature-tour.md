@@ -5,12 +5,12 @@ publishedAt: "2026-12-08"
 categories:
   - "Distributed Systems"
   - "Databases"
-  - "GroveFS"
+  - "CambiumDB"
 ---
 
-_Part 2 of a series on commit, written while building [GroveFS](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit)_
+_Part 2 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit)_
 
-In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every commit is one ordered decision record, and any store with a conditional write can hold it**. This post is the evidence. I read through five decades of papers and production write-ups while redesigning GroveFS, and every one of them fits that frame. They differ in who the authority is, how it survives a crash, and how much it costs to reach the record. None of them gets rid of the record.
+In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every commit is one ordered decision record, and any store with a conditional write can hold it**. This post is the evidence. I read through five decades of papers and production write-ups while redesigning CambiumDB, and every one of them fits that frame. They differ in who the authority is, how it survives a crash, and how much it costs to reach the record. None of them gets rid of the record.
 
 ![Every protocol in the literature answers one question: who writes the decision record. Grouped by answer, from one coordinator to one owner on a conditional store.](/images/content/commit-07-authority-map.svg)
 
@@ -78,7 +78,7 @@ The last problem is writers that can't reach anyone. Bayou, from 1995, is the on
 
 The theory backs this up. Kleppmann and Howard prove a peer-to-peer database can tolerate arbitrary bad actors only if every transaction commutes with respect to the application's invariants ([BEC](https://arxiv.org/abs/2012.00472)). Anything like "this file still has the version I read" doesn't commute, so it needs a single orderer.
 
-## What this means for GroveFS
+## What this means for CambiumDB
 
 Put together, the literature points one way for a store that keeps an append-only log on object storage with one owner per namespace:
 
@@ -89,4 +89,4 @@ Put together, the literature points one way for a store that keeps an append-onl
 - **Validate multi-path preconditions at the owner**, and commit them as one log entry.
 - **Edge nodes commit tentatively**, and the hub orders and validates them, as Bayou did.
 
-That's the design GroveFS is moving to. The next post is about the bug that pushed me here: [S3 If-Match Is Not a Version Check](/blog/s3-if-match-is-not-a-version-check).
+That's the design CambiumDB is moving to. The next post is about the bug that pushed me here: [S3 If-Match Is Not a Version Check](/blog/s3-if-match-is-not-a-version-check).

@@ -1,20 +1,20 @@
 ---
 title: "S3 If-Match Is Not a Version Check"
-description: "An S3 ETag identifies content, not a write. Why that let two GroveFS writers both win the same commit, and how framing each write with a nonce fixed it."
+description: "An S3 ETag identifies content, not a write. Why that let two CambiumDB writers both win the same commit, and how framing each write with a nonce fixed it."
 publishedAt: "2026-12-15"
 categories:
   - "Distributed Systems"
-  - "GroveFS"
+  - "CambiumDB"
   - "Rust"
 ---
 
-_Part 3 of a series on commit, written while building [GroveFS](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit) Part 2: [Commit Protocols: A Literature Tour](/blog/commit-protocols-a-literature-tour)._
+_Part 3 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit) Part 2: [Commit Protocols: A Literature Tour](/blog/commit-protocols-a-literature-tour)._
 
 In [part 1](/blog/what-is-a-commit) I argued that any store with a conditional write can hold a commit. That's true. This post is about the fine print: a conditional write is only as good as the thing it compares. I found that out the hard way.
 
 ## The setup
 
-The first version of GroveFS was a cache in front of S3, and S3 was the commit point. Writing a file went like this:
+The first version of CambiumDB was a cache in front of S3, and S3 was the commit point. Writing a file went like this:
 
 1. `HEAD` the object to get its current version and ETag.
 2. `PUT` the new content with version + 1 and `If-Match: <etag>`.
@@ -37,7 +37,7 @@ Both break the second promise from part 1: a commit has one answer. Here, two wr
 
 ## Finding it
 
-The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered *what* it ran against. LocalStack 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. GroveFS's integration tests now run on SeaweedFS, which enforces them. GroveFS also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
+The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered *what* it ran against. LocalStack 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. CambiumDB's integration tests now run on SeaweedFS, which enforces them. CambiumDB also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
 
 ## The fix
 
@@ -45,7 +45,7 @@ If the ETag identifies bytes, make every write's bytes unique.
 
 ![The fix: frame every stored body with a fresh nonce, so each write's bytes, and therefore its ETag, are unique.](/images/content/commit-09-etag-fix.svg)
 
-Every object GroveFS stores is now framed: 4 magic bytes (`GFS\x01`), then a fresh 16-byte random nonce, then the content. That's a fixed 20-byte header, stripped on read. Callers never see it, and sizes they get back are content sizes. Objects are marked with a `grovefs-format: 1` metadata entry. An object without it is treated as legacy and upgraded on its next write. An unknown format value fails closed, as an error, never as garbage.
+Every object CambiumDB stores is now framed: 4 magic bytes (`GFS\x01`), then a fresh 16-byte random nonce, then the content. That's a fixed 20-byte header, stripped on read. Callers never see it, and sizes they get back are content sizes. Objects are marked with a `grovefs-format: 1` metadata entry. An object without it is treated as legacy and upgraded on its next write. An unknown format value fails closed, as an error, never as garbage.
 
 Now the same content written twice produces two different ETags, and `If-Match` fences the *write* again.
 

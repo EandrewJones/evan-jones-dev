@@ -105,7 +105,9 @@ export async function getPage(
     name: 'home' | 'about' | 'blog' | 'research' | 'open-source'
 ): Promise<Page> {
     const entry = readEntry(path.join(CONTENT_DIR, `${name}.md`))
-    const { html } = await renderMarkdown(entry.body)
+    const { html } = await renderMarkdown(entry.body, {
+        normalizeHeadings: true,
+    })
     return { html }
 }
 
@@ -154,7 +156,7 @@ export async function getPost(slug: string): Promise<Post | null> {
                 p.series.part === summary.series!.part + 1
         )
     const { html, text, toc, wordCount } = await renderMarkdown(entry.body, {
-        demoteHeadings: true,
+        normalizeHeadings: true,
     })
     return {
         ...summary,

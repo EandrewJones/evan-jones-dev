@@ -12,7 +12,7 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
     return (
         <div className="flex-col border bg-background/60 backdrop-blur-sm">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
-                <h5
+                <h2
                     className={cn([
                         'leading-6',
                         'text-center text-muted-foreground',
@@ -20,7 +20,7 @@ export default function TableOfContents({ headers }: TableOfContentsProps) {
                     ])}
                 >
                     On this page
-                </h5>
+                </h2>
                 <div className="flex flex-col">
                     {headers.map(header => (
                         <a

@@ -155,9 +155,9 @@ And so on. You get the picture. That's not to mention all the time spent wiring 
 
 It's not uncommon to have a separate server-side API with a similar but distinct set of controllers over your model. This may very well be managed by a separate team in larger organizations. A non-trivial amount of effort goes into keeping your semantics in sync across teams.
 
-Remix is like a server-side, batteries-included flavor of React. Indeed, it's built on top of React + React Router. The phrase "batteries-included" is misleading though. It gives me flashbacks of days yore when I used MS Windows and there would be endless bloatware pre-packaged with the OS. 
+Remix is like a server-side, batteries-included flavor of React. Indeed, it's built on top of React + React Router. The phrase "batteries-included" is misleading though. It gives me flashbacks of days yore when I used MS Windows and there would be endless bloatware pre-packaged with the OS.
 
-Remix achieves the batteries-included effect without the feeling of bloat and kludginess. How? Because it was designed around those batteries, from the ground up, using first principles. 
+Remix achieves the batteries-included effect without the feeling of bloat and kludginess. How? Because it was designed around those batteries, from the ground up, using first principles.
 
 By coupling the view and controller on the server and introducing clean primitives like `actions` and `loaders`, Remix gives me HTMX vibes but packaged in react dev-friendly way.
 

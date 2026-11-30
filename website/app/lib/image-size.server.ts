@@ -6,7 +6,10 @@ export type Dimensions = { width: number; height: number }
  */
 export function imageSize(buffer: Buffer): Dimensions {
     if (isPng(buffer)) {
-        return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) }
+        return {
+            width: buffer.readUInt32BE(16),
+            height: buffer.readUInt32BE(20),
+        }
     }
     if (isGif(buffer)) {
         return { width: buffer.readUInt16LE(6), height: buffer.readUInt16LE(8) }

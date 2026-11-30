@@ -18,7 +18,7 @@ I went to college for a degree in International Relations and Mandarin. During t
 
 ![](/images/content/about-1.jpg)
 
-Although my topical focus was on Chinese foreign economic policy, two important things happened during grad school: I rekindled a love for mathematics I had as a kid and discovered programming by way of doing statistics in R. I took on short course on high-performance computing and was completely hooked. 
+Although my topical focus was on Chinese foreign economic policy, two important things happened during grad school: I rekindled a love for mathematics I had as a kid and discovered programming by way of doing statistics in R. I took on short course on high-performance computing and was completely hooked.
 
 In hindsight, I should've switched to a computer science program right then. Indeed, at one point I tried doing a concurrent master's degree in applied mathematics and scientific computing, but my committee talked me out of it. Major regret.
 
@@ -28,7 +28,7 @@ I cut my teeth building statistical programs aimed at lowering the barrier for o
 
 In 2021, I found a role as developer at the Applied Research Lab for Intelligence and Security (ARLIS), a university-affiliated research center (UARC) at the University of Maryland. I spent years there as a full-stack software engineer and eventually a principal investigator, leading a team of engineers helping the government leverage ML/AI-enabled systems to improve mission outcomes.
 
-About 75% of the way through my PhD program (early 2022), I dropped out to work full-time at a start up, Oogway Technologies. I quickly transitioned into a co-founder role and built QuestStudio, an AI-powered writing studio for creators in the video game industry. A little later, I began a full-time position at ARLIS as a software engineer. 
+About 75% of the way through my PhD program (early 2022), I dropped out to work full-time at a start up, Oogway Technologies. I quickly transitioned into a co-founder role and built QuestStudio, an AI-powered writing studio for creators in the video game industry. A little later, I began a full-time position at ARLIS as a software engineer.
 
 I worked full-time in both positions for two years. Despite loving the product and co-founder, I finally realized the founder-market fit was absent; I couldn't sell a product to a market I didn't intimately know and care about. Coupled with changing dynamics in my personal life, I decided to step back in January 2024.
 

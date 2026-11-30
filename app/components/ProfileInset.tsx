@@ -34,8 +34,9 @@ const CARDS: Card[] = [
         type: 'Good Dog',
         image: Coco,
         moves: [
-            { name: 'Zoomies', text: 'sudden laps of the yard' },
-            { name: 'Fetch', text: 'never once dropped it' },
+            { name: 'Hug', text: 'showers her pack with love' },
+            { name: 'PyrSwipe', text: 'paw swat until the pets resume' },
+            { name: 'Burp', text: 'loud, proud, post-dinner' },
         ],
         footer: 'Chief Morale Officer',
     },

@@ -18,9 +18,9 @@ pnpm install
 pnpm dev          # react-router dev → http://localhost:5173 (client-rendered; no hydration happens here)
 pnpm build        # react-router build → static site in build/client (HTML + .data per route)
 pnpm preview      # sirv build/client --single 404.html → http://localhost:3000 (the only way to see the prerendered output)
-pnpm typecheck    # react-router typegen && tsc
-pnpm lint         # eslint . (flat config, ESLint 10)
-pnpm format       # prettier --write app content
+pnpm typecheck    # react-router typegen && tsrs (Rust port of the TypeScript 7 compiler)
+pnpm lint         # oxlint (.oxlintrc.json)
+pnpm format       # oxfmt app content (pnpm format:check to verify)
 ```
 
 No env vars are required. Hydration bugs only reproduce against `pnpm build && pnpm preview`, never `pnpm dev`, because in SPA mode the dev server renders purely on the client.
@@ -66,7 +66,7 @@ List pages (`blog`, `research`, `open-source`) share `useCategorySearch(items, t
 ## Conventions
 
 - Path alias `~/` → `website/app/`. `tsconfig` has `verbatimModuleSyntax`, so type-only imports must use `import type`.
-- Prettier (`website/.prettierrc`): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols.
-- ESLint 10 flat config uses `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` only; `eslint-plugin-react` and `eslint-plugin-jsx-a11y` are omitted because their peer ranges stop at ESLint 9.
+- oxfmt (`website/.oxfmtrc.json`, Prettier-compatible): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols. `embeddedLanguageFormatting` is `off` so code samples and YAML frontmatter in `content/` are never rewritten — formatting them would change published posts.
+- oxlint (`website/.oxlintrc.json`) was migrated rule-for-rule from the old ESLint config (`@eslint/js` recommended, `typescript-eslint` recommended, React hooks + React Compiler rules) with `typescript/no-explicit-any` off. It prints nothing when clean. Type checking uses `tsrs`; the `typescript` package stays installed because React Router's tooling needs it, and `npx tsc` is still TypeScript 5.x, so call `tsrs` explicitly.
 - Commit messages follow Conventional Commits with a scope, e.g. `feat(content): ...`, `fix(blog): ...`, `build(deps): ...`.
 - Deploy target is the `build/client` directory on a static host (Cloudflare Pages). Unknown paths must be served `404.html` (Pages does this automatically when the file exists), which `buildEnd` in `react-router.config.ts` copies from the prerendered catch-all route `routes/not-found.tsx`. Don't serve `__spa-fallback.html` for unknown paths: it is the shell rendered at `/`, so it fails hydration there and resets the theme. `pnpm preview` serves `404.html` as its fallback to match.

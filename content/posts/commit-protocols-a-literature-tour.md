@@ -14,7 +14,7 @@ In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every com
 
 ![Every protocol in the literature answers one question: who writes the decision record. Grouped by answer, from one coordinator to one owner on a conditional store.](/images/content/commit-07-authority-map.svg)
 
-## One coordinator: two-phase commit
+## One coordinator: two-phase commit (2PC)
 
 Jim Gray's 1978 notes start from the generals paradox: over unreliable messengers, "no fixed length protocol exists" for two parties to agree. So two-phase commit doesn't try to make them agree. It makes **the coordinator's logged decision** the authority ([Gray, 1978](https://jimgray.azurewebsites.net/papers/dbos.pdf)).
 

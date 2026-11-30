@@ -112,11 +112,15 @@ These would make it a failure even if it technically works:
   - Neon treatment: `--neon-core` text color with stacked `text-shadow` glows in `--neon`. ".dev" uses `--neon-2`. The values are in the spike's `.logo` rules.
   - **Power-on flicker:** runs once on load (`steps()` opacity keyframes, 1.4 s; ".dev" starts 0.25 s later). It doesn't run under reduced motion.
   - It's still a `Link` to `/` with an accessible name.
-- **雨 sign.**
-  - A small glowing bordered sign at the top right of the header, using `--neon-2` glow.
-  - Below `lg` it **is the menu button**: it replaces the hamburger and close icons, with `aria-label` "Open/Close navigation" and `aria-expanded`, and it keeps today's drawer behavior.
-  - On desktop it's decorative (`aria-hidden`).
-  - Render the single glyph without loading a full Japanese web font: either an inline SVG of 雨, or a font file subset to that one character.
+- **雨 sign: the rain switch (Evan's call, at every width).**
+  - It's a small glowing bordered sign at the top right of the header, using the `--neon-2` glow.
+  - Clicking it turns the rain on or off for that visitor: the rain on glass and the edge drizzle. The fog stays.
+  - It's a `<button>` with `aria-pressed` and an `aria-label` of "Turn rain off" or "Turn rain on".
+  - When off, the sign goes dark like an unlit neon tube: dim color, no glow.
+  - The choice is saved in `localStorage` under `rain` (`'off'` means off). The default is on.
+  - The saved choice is applied only after hydration, so the prerendered page and the first client render always agree.
+  - Below `lg`, a separate small menu icon button (Remix `RiMenuLine`/`RiCloseLine`) sits beside 雨 and opens the nav drawer, with today's behavior and ARIA.
+  - Render the single glyph without loading a full Japanese web font: an inline SVG of 雨.
 
 ### Atmosphere (client-only, behind content)
 

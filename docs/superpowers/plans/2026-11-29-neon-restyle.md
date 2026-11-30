@@ -15,7 +15,7 @@
 
 ## Global Constraints
 
-- **Location:** work in `website/` with pnpm only. Node ≥ 22.22 (`nvm use`). Never run `shadcn init` or `shadcn apply`; use only `shadcn add <component>`.
+- **Location:** work in `` with pnpm only. Node ≥ 22.22 (`nvm use`). Never run `shadcn init` or `shadcn apply`; use only `shadcn add <component>`.
 - **Dark only:**
   - No theme toggle, no `localStorage.theme` and no `dark:` variants anywhere in `app/`.
   - `color-scheme: dark` on `:root`.
@@ -87,7 +87,7 @@ The repo has no tests or CI. This task builds the browser harness that every lat
   - **`--reduced-motion`** calls `Emulation.setEmulatedMedia` with `prefers-reduced-motion: reduce`.
   - **`--shots`** saves a PNG of each page at each viewport.
   - **Output:** one line per page, `PASS`/`FAIL route viewport reason`, then a summary.
-- [ ] **Step 3: Run it against `main`'s build.** Command: `cd website && pnpm build && (pnpm preview &) && sleep 3 && node $VERIFY --expect "h1|*|*|!!document.querySelector('h1')"`. Expected: every line PASS (14 pages), exit 0. If something fails here, the harness is wrong, not the site: fix the harness.
+- [ ] **Step 3: Run it against `main`'s build.** Command: `pnpm build && (pnpm preview &) && sleep 3 && node $VERIFY --expect "h1|*|*|!!document.querySelector('h1')"`. Expected: every line PASS (14 pages), exit 0. If something fails here, the harness is wrong, not the site: fix the harness.
 - [ ] **Step 4: Commit the reference copy.**
 ```bash
 git add docs/superpowers/specs/2026-11-29-neon-restyle-spike.html
@@ -99,14 +99,14 @@ git commit -m "docs(website): keep the restyle spike as visual reference"
 ### Task 1: Dark-only foundation (palette, type, prose)
 
 **Files:**
-- Create: `website/components.json`
-- Modify: `website/app/app.css`, `website/app/root.tsx`
+- Create: `components.json`
+- Modify: `app/app.css`, `app/root.tsx`
 - Modify, removing `font-serif` and `dark:`:
   - `app/routes/not-found.tsx`
   - `app/components/{OpenSourceProjects,CategorySearchAndFilter,Posts,Post,TableOfContentsInset,ProfileInset,ResearchProjects}.tsx`
   - `app/components/layout/BreadcrumbHeader.tsx`
   - `app/components/brand/Logo.tsx` (`dark:` only; Task 5 rewrites it)
-- Delete: `website/app/lib/theme.ts`, `website/app/components/brand/ModeToggle.tsx`. Also remove the `<ModeToggle />` usage and import in `components/layout/Header.tsx`.
+- Delete: `app/lib/theme.ts`, `app/components/brand/ModeToggle.tsx`. Also remove the `<ModeToggle />` usage and import in `components/layout/Header.tsx`.
 - Dependencies: add `@fontsource-variable/geist-mono`.
 
 **Interfaces:**
@@ -155,7 +155,7 @@ node $VERIFY \
 
 ### Task 2: tokyo-night code blocks
 
-**Files:** Modify `website/app/lib/markdown.server.ts` (the `rehypeShiki` options) and the Shiki block at the bottom of `website/app/app.css`.
+**Files:** Modify `app/lib/markdown.server.ts` (the `rehypeShiki` options) and the Shiki block at the bottom of `app/app.css`.
 
 - [ ] **Step 1: Run the failing check.** Command: `node $VERIFY --expect "tokyo|/blog/how-to-conceptualize-remix-vs-react|desktop|getComputedStyle(document.querySelector('pre.shiki')).backgroundColor==='rgb(26, 27, 38)'" --expect "comment|/blog/how-to-conceptualize-remix-vs-react|desktop|[...document.querySelectorAll('pre.shiki span')].some(s=>getComputedStyle(s).color==='rgb(129, 137, 184)')"`. Expected: FAIL (comment passes only if the post has a `//` comment, which it does).
 - [ ] **Step 2: Switch Shiki to a single theme.** Use `rehypeShiki` with `{ theme: 'tokyo-night' }`. Delete the `.shiki` / `.dark .shiki` variable rules and keep `pre.shiki { border: 1px solid var(--border) }`. Remap the stock comment color: `.shiki span[style*="#565F89" i] { color: #8189b8 !important }`.
@@ -167,10 +167,10 @@ node $VERIFY \
 ### Task 3: radix-lyra components, Sonner and Remix Icon
 
 **Files:**
-- Regenerate: `website/app/components/ui/{button,separator,navigation-menu}.tsx` via `pnpm dlx shadcn@latest add button separator navigation-menu sonner --overwrite`
-- Create: `website/app/components/ui/sonner.tsx` (generated)
-- Delete: `website/app/components/ui/{toast.tsx,toaster.tsx,use-toast.ts}`
-- Modify: `website/app/root.tsx` (`<Toaster />` from `~/components/ui/sonner`), `website/app/components/Markdown.tsx`, `website/app/lib/navigation.ts`, `website/app/components/Post.tsx`, `website/app/components/layout/Header.tsx`
+- Regenerate: `app/components/ui/{button,separator,navigation-menu}.tsx` via `pnpm dlx shadcn@latest add button separator navigation-menu sonner --overwrite`
+- Create: `app/components/ui/sonner.tsx` (generated)
+- Delete: `app/components/ui/{toast.tsx,toaster.tsx,use-toast.ts}`
+- Modify: `app/root.tsx` (`<Toaster />` from `~/components/ui/sonner`), `app/components/Markdown.tsx`, `app/lib/navigation.ts`, `app/components/Post.tsx`, `app/components/layout/Header.tsx`
 - Dependencies:
   - Remove `@radix-ui/react-navigation-menu`, `@radix-ui/react-separator`, `@radix-ui/react-slot`, `@radix-ui/react-toast`, `lucide-react` and `next-themes` (if `shadcn add` installed it).
   - Add `radix-ui`, `sonner` and `@remixicon/react` (`shadcn add` adds most of these).
@@ -207,10 +207,10 @@ node $VERIFY \
 
 **Files:**
 - Modify:
-  - `website/app/components/layout/Navigation.tsx`
-  - `website/app/components/ui/tag.tsx`
-  - `website/app/components/{Posts,ResearchProjects,OpenSourceProjects,CategorySearchAndFilter,TableOfContentsInset,ProfileInset}.tsx`
-  - `website/app/app.css` (prose link and heading-anchor rules)
+  - `app/components/layout/Navigation.tsx`
+  - `app/components/ui/tag.tsx`
+  - `app/components/{Posts,ResearchProjects,OpenSourceProjects,CategorySearchAndFilter,TableOfContentsInset,ProfileInset}.tsx`
+  - `app/app.css` (prose link and heading-anchor rules)
 
 **Interfaces:**
 - Consumes: the tokens and utilities from Task 1.
@@ -254,9 +254,9 @@ node $VERIFY \
 ### Task 5: Neon logo, the 雨 rain switch and the phone menu button
 
 **Files:**
-- Modify: `website/app/components/brand/Logo.tsx`, `website/app/components/layout/Header.tsx`, `website/app/app.css` (logo, sign and power-on keyframes)
-- Create: `website/app/components/brand/RainSign.tsx`, `website/app/hooks/useRainPreference.ts`
-- Delete: `website/app/images/evan-jones-logo-light.png`, `website/app/images/evan-jones-logo-dark.png`
+- Modify: `app/components/brand/Logo.tsx`, `app/components/layout/Header.tsx`, `app/app.css` (logo, sign and power-on keyframes)
+- Create: `app/components/brand/RainSign.tsx`, `app/hooks/useRainPreference.ts`
+- Delete: `app/images/evan-jones-logo-light.png`, `app/images/evan-jones-logo-dark.png`
 - Dependencies: add `@fontsource/monoton`.
 
 **Interfaces:**
@@ -304,9 +304,9 @@ node $VERIFY \
 ### Task 6: Atmosphere (fog, drizzle, rain on glass)
 
 **Files:**
-- Create: `website/app/components/atmosphere/Fog.tsx`, `website/app/components/atmosphere/Drizzle.tsx`, `website/app/components/atmosphere/RainGlass.tsx`
-- Create: `website/app/lib/rain-glass.ts`
-- Modify: `website/app/components/layout/Layout.tsx` (mount all three behind the content), `website/app/app.css` (fog, drizzle and keyframes)
+- Create: `app/components/atmosphere/Fog.tsx`, `app/components/atmosphere/Drizzle.tsx`, `app/components/atmosphere/RainGlass.tsx`
+- Create: `app/lib/rain-glass.ts`
+- Modify: `app/components/layout/Layout.tsx` (mount all three behind the content), `app/app.css` (fog, drizzle and keyframes)
 
 **Interfaces:**
 - Produces:

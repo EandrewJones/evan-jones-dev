@@ -8,9 +8,9 @@ categories:
   - "CambiumDB"
 ---
 
-_Part 2 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit)_
+_Part 2 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/cambiumdb). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit)_
 
-In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every commit is one ordered decision record, and any store with a conditional write can hold it**. This post is the evidence. I read through five decades of papers and production write-ups while redesigning CambiumDB, and every one of them fits that frame. They differ in who the authority is, how it survives a crash, and how much it costs to reach the record. None of them gets rid of the record.
+In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every commit is one ordered decision record, and any store with a conditional write can hold it**. This post is the evidence. I went back through the papers and production write-ups that keep coming up, from 1978 to this year, and every one of them fits that frame. They differ in who the authority is, how it survives a crash, and how much it costs to reach the record. None of them gets rid of the record.
 
 ![Every protocol in the literature answers one question: who writes the decision record. Grouped by answer, from one coordinator to one owner on a conditional store.](/images/content/commit-07-authority-map.svg)
 

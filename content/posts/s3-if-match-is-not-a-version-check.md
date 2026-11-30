@@ -8,7 +8,7 @@ categories:
   - "Rust"
 ---
 
-_Part 3 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit) Part 2: [Commit Protocols: A Literature Tour](/blog/commit-protocols-a-literature-tour)._
+_Part 3 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/cambiumdb). Part 1: [What Is a Commit, Really?](/blog/what-is-a-commit) Part 2: [Commit Protocols: A Literature Tour](/blog/commit-protocols-a-literature-tour)._
 
 In [part 1](/blog/what-is-a-commit) I argued that any store with a conditional write can hold a commit. That's true. This post is about the fine print: a conditional write is only as good as the thing it compares. I found that out the hard way.
 
@@ -45,7 +45,7 @@ If the ETag identifies bytes, make every write's bytes unique.
 
 ![The fix: frame every stored body with a fresh nonce, so each write's bytes, and therefore its ETag, are unique.](/images/content/commit-09-etag-fix.svg)
 
-Every object CambiumDB stores is now framed: 4 magic bytes (`GFS\x01`), then a fresh 16-byte random nonce, then the content. That's a fixed 20-byte header, stripped on read. Callers never see it, and sizes they get back are content sizes. Objects are marked with a `grovefs-format: 1` metadata entry. An object without it is treated as legacy and upgraded on its next write. An unknown format value fails closed, as an error, never as garbage.
+Every object CambiumDB stores is now framed: 4 magic bytes, then a fresh 16-byte random nonce, then the content. That's a fixed 20-byte header, stripped on read. Callers never see it, and sizes they get back are content sizes. Framed objects carry a format marker in their S3 metadata. An object without it is treated as legacy and upgraded on its next write. An unknown format value fails closed, as an error, never as garbage.
 
 Now the same content written twice produces two different ETags, and `If-Match` fences the *write* again.
 

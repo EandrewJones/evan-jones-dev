@@ -8,15 +8,17 @@ categories:
   - "CambiumDB"
 ---
 
-_Part 1 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/grovefs)._
+_Part 1 of a series on commit, written while building [CambiumDB](https://github.com/EandrewJones/cambiumdb)._
 
 ## Why I'm reading about commit again
 
 CambiumDB started as a side project inspired by a use case at Homa. The idea was simple enough: put a cache in front of S3. An in-process cache, Redis behind it, pub/sub to invalidate, and S3's conditional writes as the point where a write actually lands. I borrowed a lot of the shape from [JuiceFS](https://juicefs.com).
 
-Then the bugs started. The first one was subtle enough that it gets [its own post](/blog/s3-if-match-is-not-a-version-check) later in this series. The short version: two writers could both be told they won the same write. I fixed it. Then I fixed the next one, and the one after that. Somewhere around the third fix I noticed they were all the same bug. Several layers were each keeping their own idea of "the current version," and those ideas drifted apart.
+Then the bugs started. The first one was subtle enough that it gets [its own post](/blog/s3-if-match-is-not-a-version-check) later in this series. The short version: two writers could both be told they won the same write. I fixed it. Then I fixed the next one, and the one after that. Somewhere around the third fix I noticed they were all the same bug.
 
-When you keep fixing the same bug in different places, the problem usually isn't the code. You don't actually know what you're building. So I went back to the literature on commit protocols and read five decades of it, from Jim Gray's two-phase commit in 1978 to systems shipping on object storage this year. The punchline fits in one sentence:
+When the same bug keeps showing up in different places, it's rarely a coding mistake. It's a design problem. John Ousterhout's [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php) lists this one as a red flag, **information leakage**: the same design decision reflected in multiple modules. The underlying idea, information hiding, goes back to [David Parnas in 1972](https://dl.acm.org/doi/10.1145/361598.361623). In CambiumDB the leaked decision was "what is the current version of this path?" The in-process cache, Redis's Lua scripts, the listing index and the S3 commit path each answered it on their own. Every module had to get it right, so every fix in one exposed the gap in the next.
+
+Once I'd named the problem, the fix followed: one place decides what "current" means. But it also made me realize how long it had been since I'd read much about commit--not since [Understanding Distributed Systems](https://understandingdistributed.systems/). So I went back to brush up, from two-phase commit to the systems being built on object storage today. The punchline fits in one sentence:
 
 > **Every commit is one ordered decision record, and any store with a conditional write can hold it.**
 

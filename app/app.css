@@ -311,3 +311,124 @@
         animation: none;
     }
 }
+
+/* ---------- Atmosphere (components/atmosphere) ----------
+   Values tuned in the restyle spike. Fog and drizzle are pure CSS, so they
+   prerender; the rain on glass is a client-only canvas (lib/rain-glass.ts). */
+.atmo-fog {
+    position: fixed;
+    inset: -10%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.55;
+    background:
+        radial-gradient(
+            28% 22% at 14% 18%,
+            color-mix(in oklch, var(--neon) 30%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            22% 30% at 86% 12%,
+            color-mix(in oklch, var(--neon-2) 26%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            30% 24% at 78% 78%,
+            color-mix(in oklch, var(--sidebar-primary) 22%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            20% 18% at 24% 88%,
+            color-mix(in oklch, var(--neon-2) 18%, transparent),
+            transparent 70%
+        ),
+        radial-gradient(
+            14% 12% at 52% 46%,
+            color-mix(in oklch, var(--chart-2) 10%, transparent),
+            transparent 70%
+        );
+    filter: blur(30px);
+    animation: atmo-drift 90s ease-in-out infinite alternate;
+}
+/* faint condensation: lighter haze toward the top, like breath on glass */
+.atmo-fog::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, oklch(1 0 0 / 3%), transparent 40%);
+}
+@keyframes atmo-drift {
+    to {
+        transform: translate3d(3%, -2%, 0) scale(1.05);
+    }
+}
+
+.atmo-drizzle {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    mask: linear-gradient(to right, #000 0 14%, transparent 34% 66%, #000 86%);
+}
+.atmo-streaks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -160px;
+    height: calc(100% + 160px);
+    background: oklch(0.85 0.06 230);
+    opacity: 0.057;
+    mask: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27120%27%20height%3D%27160%27%3E%3Cline%20x1%3D%278%27%20y1%3D%276%27%20x2%3D%273.16%27%20y2%3D%2728%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.9%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2731%27%20y1%3D%2740%27%20x2%3D%2727.48%27%20y2%3D%2756%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.6%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2752%27%20y1%3D%2712%27%20x2%3D%2745.84%27%20y2%3D%2740%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.8%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2770%27%20y1%3D%2770%27%20x2%3D%2766.04%27%20y2%3D%2788%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.5%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2794%27%20y1%3D%2730%27%20x2%3D%2788.72%27%20y2%3D%2754%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.9%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2717%27%20y1%3D%2796%27%20x2%3D%2712.6%27%20y2%3D%27116%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.7%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2744%27%20y1%3D%27118%27%20x2%3D%2740.92%27%20y2%3D%27132%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.5%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2783%27%20y1%3D%27104%27%20x2%3D%2777.28%27%20y2%3D%27130%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.8%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27108%27%20y1%3D%2758%27%20x2%3D%27104.48%27%20y2%3D%2774%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.6%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%2762%27%20y1%3D%27140%27%20x2%3D%2759.36%27%20y2%3D%27152%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.4%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%273%27%20y1%3D%27132%27%20x2%3D%27-0.96%27%20y2%3D%27150%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.6%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3Cline%20x1%3D%27100%27%20y1%3D%27146%27%20x2%3D%2797.8%27%20y2%3D%27156%27%20stroke%3D%27white%27%20stroke-opacity%3D%270.5%27%20stroke-width%3D%271.1%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E')
+        0 0 / 120px 160px repeat;
+    filter: blur(0.7px);
+    animation: atmo-fall 1.6s linear infinite;
+}
+.atmo-streaks.far {
+    top: -120px;
+    height: calc(100% + 120px);
+    opacity: 0.034;
+    filter: blur(1.4px);
+    mask-size: 80px 120px;
+    mask-position: 37px 0;
+    animation: atmo-fall-far 2.4s linear infinite;
+}
+@keyframes atmo-fall {
+    to {
+        transform: translate3d(-10px, 160px, 0);
+    }
+}
+@keyframes atmo-fall-far {
+    to {
+        transform: translate3d(-6px, 120px, 0);
+    }
+}
+
+.atmo-rain {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    /* keep drops out of the reading column */
+    mask: linear-gradient(
+        to right,
+        #000 0 16%,
+        rgb(0 0 0 / 0.3) 36% 64%,
+        #000 84%
+    );
+}
+/* On phones the text spans the full width, so the whole layer stays at the
+   reading-column strength. */
+@media (max-width: 47.99rem) {
+    .atmo-rain {
+        mask: none;
+        opacity: 0.3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .atmo-fog,
+    .atmo-streaks {
+        animation: none;
+    }
+}

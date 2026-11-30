@@ -1,5 +1,9 @@
 import { type ReactNode, useState } from 'react'
 import { useLocation } from 'react-router'
+import { Drizzle } from '~/components/atmosphere/Drizzle'
+import { Fog } from '~/components/atmosphere/Fog'
+import { RainGlass } from '~/components/atmosphere/RainGlass'
+import { useRainPreference } from '~/hooks/useRainPreference'
 import BreadcrumbHeader from './BreadcrumbHeader'
 import { Header } from './Header'
 import Sidebar from './Sidebar'
@@ -10,14 +14,19 @@ export default function Layout({ children }: { children: ReactNode }) {
     const [openedOn, setOpenedOn] = useState<string | null>(null)
     const { pathname } = useLocation()
     const navOpen = openedOn === pathname
+    const [rainOn] = useRainPreference()
 
     return (
         <div>
+            {/* Behind everything; the 雨 sign switches the rain and drizzle. */}
+            <Fog />
+            {rainOn && <Drizzle />}
+            {rainOn && <RainGlass />}
             <Header
                 navOpen={navOpen}
                 onToggleNav={() => setOpenedOn(navOpen ? null : pathname)}
             />
-            <div className="relative">
+            <div className="relative z-[1]">
                 <div className="mx-auto max-w-8xl px-4 pt-[72px] sm:px-6 md:px-8">
                     {navOpen && (
                         <button

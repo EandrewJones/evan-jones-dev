@@ -10,7 +10,7 @@ export const AUTHOR = {
     jobTitle: 'Founding Senior Staff Engineer',
     worksFor: { name: 'Homa', url: 'https://tryhoma.com' },
     description:
-        'Founding senior staff engineer at Homa, former startup founder, open source maintainer (Apache Flagon, Kubernetes), and recovering political scientist.',
+        'Founding senior staff engineer at Homa, former startup founder, former Apache Flagon maintainer, and recovering political scientist.',
 }
 
 // Titles and descriptions for the top-level pages. Route `meta`, llms.txt and
@@ -38,7 +38,7 @@ export const pages = {
         path: '/open-source',
         title: `Open Source | ${SITE_NAME}`,
         description:
-            'Open source projects Evan Jones maintains and contributes to, from the Apache Flagon suite to Kubernetes projects such as blixt and the Serving Working Group.',
+            'Open source projects Evan Jones has built or contributed to, including Apache Flagon and the Kubernetes projects blixt and the Serving Working Group.',
     },
     research: {
         path: '/research',

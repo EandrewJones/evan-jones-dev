@@ -59,7 +59,7 @@ export default function OpenSourceProjects({ projects }: Props) {
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                 {logo && (
                                     <img
-                                        className="m-0 size-4 shrink-0 object-contain"
+                                        className="not-prose m-0 size-4 shrink-0 object-contain"
                                         src={logo}
                                         alt=""
                                         width="16"

@@ -28,20 +28,20 @@ That sounds like a slogan. It isn't. Once you break the problem into a handful o
 
 If you mostly build on top of Postgres or MySQL, this can all sound academic. Databases solved commit decades ago, right? Inside one database, mostly yes. But two things still bite.
 
-**You can use a perfectly good database in a way that races.** Two people try to buy the last seat. Each request reads "1 seat left," checks it, and inserts a booking. Most databases default to an isolation level weaker than serializable--Postgres, Oracle and SQL Server all default to Read Committed--so both transactions can read "1 left" and both insert. Each one commits atomically and durably, and the result is still wrong. The common fixes:
+**Problem 1: a race inside one database.** You can use a perfectly good database in a way that races. Two people try to buy the last seat. Each request reads "1 seat left," checks it, and inserts a booking. Most databases default to an isolation level weaker than serializable--Postgres, Oracle and SQL Server all default to Read Committed--so both transactions can read "1 left" and both insert. Each one commits atomically and durably, and the result is still wrong. The common fixes:
 
 - Do the check and the write in one statement: `UPDATE seats SET sold = true WHERE id = 12 AND sold = false`, then look at the row count.
 - Let a unique constraint reject the second booking.
 - Lock the row you read with `SELECT ... FOR UPDATE`.
 - Run the transaction at `SERIALIZABLE` and retry when it's rejected.
 
-**The moment a write touches two systems, no database is committing for you.** A card is charged, the service crashes before saving the order, and the customer has a receipt for nothing. The charge lives at the payment provider and the order lives in your database. Neither can commit for the other. This is the dual-write problem, and it shows up anywhere one action has to land in two places: your database and a queue, a cache and S3. The common fixes:
+**Problem 2: one write, two systems.** The moment a write touches two systems, no database is committing for you. A card is charged, the service crashes before saving the order, and the customer has a receipt for nothing. The charge lives at the payment provider and the order lives in your database. Neither can commit for the other. This is the dual-write problem, and it shows up anywhere one action has to land in two places: your database and a queue, a cache and S3. The common fixes:
 
 - **Idempotency keys**, so retrying the charge can't charge twice.
 - **The outbox pattern**: write the order and an "event to send" in the same database transaction, and let a separate process deliver it.
 - **Sagas**: a sequence of local commits, each with a compensating step if a later one fails.
 
-And then there's the version you've already seen work. **`git push` is rejected because someone pushed first.** Git refuses your push because the branch moved since you last looked. That's not a bug. It's the fix, in miniature: one of you wins, the other is told so, and nobody walks away with a confirmation that isn't true.
+**What getting it right looks like: a rejected `git push`.** You've already seen this one work. Someone pushed first, and Git refuses your push because the branch moved since you last looked. That's not a bug. It's the fix, in miniature: one of you wins, the other is told so, and nobody walks away with a confirmation that isn't true.
 
 You could memorize every one of these scenarios and its fix. Or you could learn the one pattern underneath them. The seat race, the half-finished checkout and the rejected push are all the same question: who decides, and where is that decision written down? Once you can see that question, you start recognizing it everywhere, including in places nobody gave you a checklist for. The rest of this post builds that pattern from scratch.
 

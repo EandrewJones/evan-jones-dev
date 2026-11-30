@@ -46,7 +46,7 @@ const CARDS: Card[] = [
         type: 'Soulmate',
         image: Bryce,
         moves: [
-            { name: 'Nap', text: 'a professional, 18 hours a day' },
+            { name: 'Nap', text: 'on your feet, mid-deploy' },
             { name: 'High Five', text: 'circus-grade tricks, paid in treats' },
             { name: 'Bully', text: 'shakes down his humans for dinner' },
         ],

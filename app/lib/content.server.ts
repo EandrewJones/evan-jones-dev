@@ -11,6 +11,7 @@ import type {
     PostSummary,
     ResearchProject,
 } from '~/lib/types'
+import { excerpt } from '~/lib/utils'
 
 const CONTENT_DIR = path.resolve('content')
 const PUBLIC_DIR = path.resolve('public')
@@ -108,12 +109,13 @@ export async function getPost(slug: string): Promise<Post | null> {
     if (!fs.existsSync(file)) return null
 
     const entry = readEntry(file)
-    const { html, toc, wordCount } = await renderMarkdown(entry.body, {
+    const { html, text, toc, wordCount } = await renderMarkdown(entry.body, {
         demoteHeadings: true,
     })
     return {
         ...toPostSummary(entry),
         html,
+        excerpt: excerpt(text),
         toc,
         wordCount,
         readingTime: Math.max(1, Math.ceil(wordCount / WORDS_PER_MINUTE)),

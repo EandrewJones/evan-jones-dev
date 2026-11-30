@@ -3,15 +3,26 @@ import Aside from '~/components/layout/Aside'
 import Markdown from '~/components/Markdown'
 import ProfileInset from '~/components/ProfileInset'
 import { getPage } from '~/lib/content.server'
+import {
+    breadcrumbLd,
+    pageMeta,
+    personLd,
+    profilePageLd,
+    websiteLd,
+} from '~/lib/seo'
+import { pages } from '~/lib/site'
 
-export const meta: Route.MetaFunction = () => [
-    { title: 'About | Evan Jones dot dev' },
-    {
-        name: 'description',
-        content:
-            'Who Evan Jones is: founding senior staff engineer at Homa, former founder, recovering political scientist.',
-    },
-]
+export const meta: Route.MetaFunction = () =>
+    pageMeta({
+        ...pages.about,
+        type: 'profile',
+        jsonLd: [
+            websiteLd(),
+            personLd(),
+            profilePageLd(pages.about),
+            breadcrumbLd([{ name: 'About', path: pages.about.path }]),
+        ],
+    })
 
 export async function loader() {
     return getPage('about')

@@ -9,9 +9,23 @@ import {
     getOpenSourceProjects,
     getPage,
 } from '~/lib/content.server'
+import { breadcrumbLd, collectionLd, pageMeta, softwareLd } from '~/lib/seo'
+import { pages } from '~/lib/site'
 
-export const meta: Route.MetaFunction = () => [
-    { title: 'Open Source | Evan Jones dot dev' },
+export const meta: Route.MetaFunction = ({ loaderData }) => [
+    ...pageMeta({
+        ...pages.openSource,
+        jsonLd: [
+            collectionLd(
+                pages.openSource,
+                'CollectionPage',
+                (loaderData?.projects ?? []).map(softwareLd)
+            ),
+            breadcrumbLd([
+                { name: 'Open Source', path: pages.openSource.path },
+            ]),
+        ],
+    }),
     {
         name: 'keywords',
         content:

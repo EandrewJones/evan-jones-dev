@@ -28,6 +28,8 @@ export type PostSummary = SearchableDocument & {
 
 export type Post = PostSummary & {
     html: string
+    /** Plain-text opening of the body; the meta description fallback. */
+    excerpt: string
     toc: TocEntry[]
     wordCount: number
     readingTime: number

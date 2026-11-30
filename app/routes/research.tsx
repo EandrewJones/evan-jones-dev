@@ -9,9 +9,26 @@ import {
     getPage,
     getResearchProjects,
 } from '~/lib/content.server'
+import {
+    breadcrumbLd,
+    collectionLd,
+    pageMeta,
+    scholarlyArticleLd,
+} from '~/lib/seo'
+import { pages } from '~/lib/site'
 
-export const meta: Route.MetaFunction = () => [
-    { title: 'Research | Evan Jones dot dev' },
+export const meta: Route.MetaFunction = ({ loaderData }) => [
+    ...pageMeta({
+        ...pages.research,
+        jsonLd: [
+            collectionLd(
+                pages.research,
+                'CollectionPage',
+                (loaderData?.projects ?? []).map(scholarlyArticleLd)
+            ),
+            breadcrumbLd([{ name: 'Research', path: pages.research.path }]),
+        ],
+    }),
     {
         name: 'keywords',
         content:

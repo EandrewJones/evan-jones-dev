@@ -49,9 +49,15 @@ Frontmatter is parsed with `gray-matter`; date-like values may arrive as `Date` 
 
 List pages (`blog`, `research`, `open-source`) share `useCategorySearch(items, tags)` (`app/hooks/`) + `CategorySearchAndFilter`, which need items shaped as `SearchableDocument` (`title`, `description`, `categories: string[]`) for `filterDocuments()`.
 
+### SEO, crawl files and structured data
+
+- `app/lib/site.ts` holds the canonical origin (`SITE_URL`), the author, and `pages` (path, `<title>` and description of each top-level page). `canonicalUrl()` always adds a trailing slash (`/about/`) because Cloudflare Pages serves `about/index.html` there and 308-redirects `/about`.
+- Every route's `meta` calls `pageMeta()` (`app/lib/seo.ts`), which emits the title, description, canonical, Open Graph and Twitter card tags, plus one `script:ld+json` `@graph`. React Router does not merge `meta` across routes, so each route returns the full set. Posts use frontmatter `description`, falling back to `excerpt` (the body's first ~160 chars), and their `image` as a large card; other pages use the headshot as a small card. The 404 route sets `noindex` and has no canonical. The JSON-LD builders (`personLd`, `websiteLd`, `blogPostingLd`, `scholarlyArticleLd`, `softwareLd`, `collectionLd`, `breadcrumbLd`) read only loader data and constants, so they can't cause hydration mismatches.
+- `sitemap.xml`, `robots.txt`, `llms.txt` and `rss.xml` are prerendered resource routes (`app/routes/{sitemap,robots,llms,rss}.ts`, with bodies in `app/lib/crawl-files.server.ts`) built from `pages` + `getPosts()`, so new posts appear in all four automatically. `buildEnd` deletes their unused `.data` files and fails the build if `sitemap.xml` and the prerendered `index.html` pages disagree. robots.txt deliberately allows every crawler, AI crawlers included.
+
 ### Adding a top-level page
 1. Route module in `app/routes/` and an entry in `app/routes.ts`.
-2. Entry in `navLinks` in `app/lib/navigation.ts`. `BreadcrumbHeader` derives the page `<h1>` from `navLinks`, so there is no separate title map.
+2. Entry in `navLinks` in `app/lib/navigation.ts`. `BreadcrumbHeader` derives the page `<h1>` from `navLinks`, so there is no separate title map. Add its title and description to `pages` in `app/lib/site.ts` and return `pageMeta()` from its `meta`; being in `pages` also puts it in the sitemap and llms.txt.
 3. If it has a markdown body, add `content/<name>.md` and extend the `getPage` name union.
 
 ### Layout & theming

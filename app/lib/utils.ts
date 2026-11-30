@@ -28,6 +28,14 @@ export function normalizePathname(pathname: string) {
     return pathname.replace(/\/+$/, '') || '/'
 }
 
+/** Plain-text summary for a meta description, cut on a word boundary. */
+export function excerpt(text: string, max = 160) {
+    const flat = text.replace(/\s+/g, ' ').trim()
+    if (flat.length <= max) return flat
+    const cut = flat.slice(0, max - 1)
+    return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`
+}
+
 export function escapeRegExp(text: string) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }

@@ -108,12 +108,9 @@ export async function renderMarkdown(
         .use(remarkGfm)
         .use(collectText(sink))
         .use(remarkRehype)
-        // Dual-theme highlighting via CSS variables; app.css picks the
-        // palette per theme so toggling is instant with zero client JS.
-        .use(rehypeShiki, {
-            themes: { light: 'github-light', dark: 'github-dark' },
-            defaultColor: false,
-        })
+        // Single dark theme, matching the site; app.css lifts the stock
+        // comment colour to a readable contrast.
+        .use(rehypeShiki, { theme: 'tokyo-night' })
         .use(options.demoteHeadings ? [demoteHeadings] : [])
         .use(rehypeSlug)
         .use(collectToc(toc))

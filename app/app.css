@@ -181,12 +181,12 @@
     height: 0.8em;
 }
 
-/* Shiki code blocks (see markdown.server.ts): spans carry --shiki-dark
-   inline; the site is dark-only. */
-.shiki,
-.shiki span {
-    color: var(--shiki-dark);
-    background-color: var(--shiki-dark-bg);
+/* Shiki tokyo-night code blocks (see markdown.server.ts). Shiki colours
+   comments #51597D (VS Code's theme uses #565f89), under 3:1 on the block
+   background; #8189b8 reaches 5:1. */
+.shiki span[style*='#51597d' i],
+.shiki span[style*='#565f89' i] {
+    color: #8189b8 !important;
 }
 .prose pre.shiki {
     border: 1px solid var(--border);

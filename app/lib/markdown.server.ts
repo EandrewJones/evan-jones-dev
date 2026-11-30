@@ -98,8 +98,16 @@ export async function renderMarkdown(
         .use(collectText(sink))
         .use(remarkRehype)
         // Single dark theme, matching the site; app.css lifts the stock
-        // comment colour to a readable contrast.
-        .use(rehypeShiki, { theme: 'tokyo-night' })
+        // comment colour to a readable contrast. Languages load lazily: with
+        // no `langs`, Shiki loads every bundled grammar up front (~4s cold),
+        // which can push the first prerender request past React Router's
+        // fixed 10s timeout on slower CI machines.
+        .use(rehypeShiki, {
+            theme: 'tokyo-night',
+            langs: [],
+            lazy: true,
+            fallbackLanguage: 'text',
+        })
         .use(options.demoteHeadings ? [demoteHeadings] : [])
         .use(rehypeSlug)
         .use(collectToc(toc))

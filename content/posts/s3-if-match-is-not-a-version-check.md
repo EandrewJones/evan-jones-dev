@@ -39,7 +39,7 @@ Both break the second promise from part 1: a commit has one answer. Here, two wr
 
 ## Finding it
 
-The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered _what_ it ran against. LocalStack 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. CambiumDB's integration tests now run on SeaweedFS, which enforces them. CambiumDB also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
+The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered _what_ it ran against. [LocalStack](https://github.com/localstack/localstack) 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. CambiumDB's integration tests now run on [SeaweedFS](https://github.com/seaweedfs/seaweedfs), which enforces them. CambiumDB also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
 
 ## The fix
 

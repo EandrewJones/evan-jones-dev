@@ -8,5 +8,5 @@ export default function BreadcrumbHeader() {
     const title = navLinks.find(link => link.href === pathname)?.title
     if (!title) return null
 
-    return <h1 className="font-serif">{title}</h1>
+    return <h1>{title}</h1>
 }

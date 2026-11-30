@@ -8,30 +8,21 @@ import {
 } from 'react-router'
 import type { Route } from './+types/root'
 import SiteLayout from '~/components/layout/Layout'
-import { Toaster } from '~/components/ui/toaster'
-import { themeInitScript } from '~/lib/theme'
+import { Toaster } from '~/components/ui/sonner'
 import './app.css'
 
 export const links: Route.LinksFunction = () => [
-    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    {
-        rel: 'preconnect',
-        href: 'https://fonts.gstatic.com',
-        crossOrigin: 'anonymous',
-    },
-    {
-        rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Bungee&family=Fauna+One&display=swap',
-    },
+    // the 雨 sign; favicon.ico and the touch icon are raster fallbacks
+    { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+    { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+    { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 ]
 
 export const meta: Route.MetaFunction = () => [{ title: 'Evan Jones dot dev' }]
 
 export function Layout({ children }: { children: React.ReactNode }) {
     return (
-        // The theme script toggles `.dark` before paint; React never owns
-        // that class, so hydration must not try to reconcile it.
-        <html lang="en" suppressHydrationWarning>
+        <html lang="en">
             <head>
                 <meta charSet="utf-8" />
                 <meta
@@ -40,9 +31,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 />
                 <Meta />
                 <Links />
-                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className="prose max-w-none bg-background text-foreground max-md:prose-sm dark:prose-invert prose-headings:font-serif">
+            <body className="prose prose-invert max-w-none bg-background text-foreground">
                 <SiteLayout>{children}</SiteLayout>
                 <ScrollRestoration />
                 <Scripts />
@@ -73,7 +63,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 
     return (
         <>
-            <h1 className="font-serif">{title}</h1>
+            <h1>{title}</h1>
             <p>{details}</p>
         </>
     )

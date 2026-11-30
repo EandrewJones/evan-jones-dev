@@ -1,8 +1,8 @@
-// Brand marks drawn to match lucide's 24px stroke style, since lucide no
+// Brand marks drawn in a 24px stroke style, since lucide no
 // longer ships brand icons.
 
 type IconProps = {
-    size?: number
+    size?: number | string
     className?: string
 }
 

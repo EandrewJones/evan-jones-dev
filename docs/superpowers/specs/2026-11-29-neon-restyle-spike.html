@@ -1,0 +1,541 @@
+<title>Rainy Neon Spike</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;700&family=Tilt+Neon&family=Neonderthaw&family=Monoton&family=Noto+Sans+JP:wght@300;500&display=swap">
+<style>
+/* Layout: the site's real shell (fixed 72px header, left nav, prose column, right aside) as a dark-only throwaway spike. */
+:root {
+  color-scheme: dark;
+  /* preset b50e7m0ps, dark palette (mauve base, fuchsia theme, pink chart) */
+  --bg: oklch(0.145 0.008 326);
+  --fg: oklch(0.985 0 0);
+  --card: oklch(0.212 0.019 322.12);
+  --muted: oklch(0.263 0.024 320.12);
+  --muted-fg: oklch(0.711 0.019 323.02);
+  --border: oklch(1 0 0 / 10%);
+  --primary: oklch(0.452 0.211 324.591);
+  --primary-bright: oklch(0.667 0.295 322.15);
+  --pink: oklch(0.718 0.202 349.761);
+  /* neon: what the glows are drawn with */
+  --neon: oklch(0.74 0.238 322.16);
+  --neon-core: oklch(0.96 0.05 330);
+  --neon-2: var(--pink);              /* second glow; cyan when the toggle is on */
+  --cyan: oklch(0.789 0.154 211.53);
+  --rain-color: oklch(0.85 0.06 320);
+  --rain-alpha: 0.35;                 /* driven by the strength slider */
+  --fog: 0.55;                        /* driven by the fog radio */
+  --font: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --logo-font: 'Tilt Neon', 'Geist Mono', ui-monospace, sans-serif;
+}
+:root.cyan { --neon-2: var(--cyan); --rain-color: oklch(0.85 0.06 230); }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 13px; line-height: 1.6; }
+a { color: inherit; }
+:focus-visible { outline: 1px solid var(--neon); outline-offset: 2px; box-shadow: 0 0 0 3px color-mix(in oklch, var(--neon) 30%, transparent), 0 0 14px color-mix(in oklch, var(--neon) 45%, transparent); }
+::selection { background: color-mix(in oklch, var(--neon) 35%, transparent); }
+
+/* ---------- atmosphere ---------- */
+.fog { position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: var(--fog);
+  background:
+    radial-gradient(28% 22% at 14% 18%, color-mix(in oklch, var(--neon) 30%, transparent), transparent 70%),
+    radial-gradient(22% 30% at 86% 12%, color-mix(in oklch, var(--neon-2) 26%, transparent), transparent 70%),
+    radial-gradient(30% 24% at 78% 78%, color-mix(in oklch, var(--primary-bright) 22%, transparent), transparent 70%),
+    radial-gradient(20% 18% at 24% 88%, color-mix(in oklch, var(--neon-2) 18%, transparent), transparent 70%),
+    radial-gradient(14% 12% at 52% 46%, color-mix(in oklch, var(--pink) 10%, transparent), transparent 70%);
+  filter: blur(30px);
+  animation: drift 90s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate3d(3%, -2%, 0) scale(1.05); } }
+/* faint condensation: lighter haze toward the top, like breath on glass */
+.fog::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, oklch(1 0 0 / 3%), transparent 40%); }
+
+.rain { position: absolute; left: 0; right: 0; top: -160px; height: calc(100% + 160px); pointer-events: none;
+  background: var(--rain-color); opacity: var(--rain-alpha);
+  -webkit-mask: var(--streaks) 0 0 / 120px 160px repeat; mask: var(--streaks) 0 0 / 120px 160px repeat;
+  filter: blur(0.7px); }
+.rain.far { top: -120px; height: calc(100% + 120px); opacity: calc(var(--rain-alpha) * 0.6); filter: blur(1.4px);
+  -webkit-mask-size: 80px 120px; mask-size: 80px 120px; -webkit-mask-position: 37px 0; mask-position: 37px 0; }
+.moving .rain { animation: fall 1.6s linear infinite; }
+.moving .rain.far { animation: fall-far 2.4s linear infinite; }
+@keyframes fall { to { transform: translate3d(-10px, 160px, 0); } }
+@keyframes fall-far { to { transform: translate3d(-6px, 120px, 0); } }
+
+.drizzle { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  -webkit-mask: linear-gradient(to right, #000 0 14%, transparent 34% 66%, #000 86%); mask: linear-gradient(to right, #000 0 14%, transparent 34% 66%, #000 86%); }
+.drizzle .rain { opacity: calc(var(--rain-alpha) * 0.35); }
+
+/* ---------- header ---------- */
+header { position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: calc(72px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: color-mix(in oklch, var(--bg) 72%, transparent); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border-bottom: 1px solid var(--border); overflow: hidden; }
+header .rainbox { position: absolute; inset: 0; overflow: hidden; }
+.header-inner { position: relative; height: 72px; max-width: 1400px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+.logo { text-decoration: none; font-family: var(--logo-font); font-size: 28px; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+  color: var(--neon-core);
+  text-shadow: 0 0 1px #fff, 0 0 4px var(--neon), 0 0 10px var(--neon), 0 0 22px color-mix(in oklch, var(--neon) 70%, transparent), 0 0 42px color-mix(in oklch, var(--neon) 45%, transparent); }
+.logo .tld { color: color-mix(in oklch, var(--neon-2) 35%, white);
+  text-shadow: 0 0 1px #fff, 0 0 4px var(--neon-2), 0 0 10px var(--neon-2), 0 0 22px color-mix(in oklch, var(--neon-2) 70%, transparent), 0 0 42px color-mix(in oklch, var(--neon-2) 45%, transparent); }
+:root[data-logo="Neonderthaw"] .logo { font-size: 40px; }
+:root[data-logo="Monoton"] .logo { font-size: 24px; letter-spacing: 0.04em; }
+:root[data-logo="Geist Mono"] .logo { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+.logo.power-on .name { animation: power 1.4s steps(1, end) both; }
+.logo.power-on .tld { animation: power 1.4s steps(1, end) 0.25s both; }
+@keyframes power {
+  0% { opacity: 0.12; } 10% { opacity: 0.9; } 14% { opacity: 0.2; } 22% { opacity: 1; } 26% { opacity: 0.35; } 40%, 100% { opacity: 1; } }
+.menu-btn { display: none; background: none; border: 1px solid var(--border); color: var(--fg); width: 36px; height: 36px; padding: 0; cursor: pointer; }
+.menu-btn svg { width: 18px; height: 18px; }
+
+/* ---------- shell ---------- */
+.shell { position: relative; z-index: 1; padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 200px minmax(0, 1fr) 240px; gap: 40px; max-width: 1400px; margin: 0 auto; }
+nav.side { position: sticky; top: 96px; align-self: start; margin-top: 24px; display: flex; flex-direction: column; gap: 2px;
+  background: color-mix(in oklch, var(--bg) 60%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--border); padding: 8px; }
+nav.side a { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px; text-decoration: none; color: var(--muted-fg); font-size: 12px; transition: color 0.2s, background-color 0.2s; }
+nav.side a svg { width: 15px; height: 15px; flex: none; }
+nav.side a:hover { color: var(--fg); background: color-mix(in oklch, var(--muted) 60%, transparent); }
+nav.side a[aria-current="page"] { color: var(--fg); background: color-mix(in oklch, var(--neon) 10%, transparent); }
+nav.side a[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; background: var(--neon); box-shadow: 0 0 6px var(--neon), 0 0 14px var(--neon); }
+nav.side hr { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+
+main { padding-block: 32px 120px; min-width: 0; }
+h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 16px; text-wrap: balance; }
+h2 { font-size: 15px; font-weight: 700; margin: 28px 0 8px; }
+h2::before { content: "> "; color: color-mix(in oklch, var(--neon) 70%, transparent); }
+p { margin: 0 0 12px; max-width: var(--measure, 68ch); color: color-mix(in oklch, var(--fg) 86%, var(--muted-fg)); }
+.prose p a { text-decoration: none; background: linear-gradient(var(--neon), var(--neon)) 0 100% / 100% 1px no-repeat; transition: color 0.2s, text-shadow 0.2s; }
+.prose p a:hover { color: var(--neon-core); text-shadow: 0 0 8px var(--neon); }
+
+.card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 16px; margin-top: 24px; padding: 16px; border: 1px solid var(--border); background: color-mix(in oklch, var(--card) 85%, transparent);
+  text-decoration: none; transition: transform 0.25s, box-shadow 0.25s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -12px color-mix(in oklch, var(--neon) 55%, transparent); }
+.thumb { aspect-ratio: 1; max-width: 100%; border: 1px solid var(--border); background: var(--muted); display: grid; place-items: center; }
+.thumb svg { width: 72%; height: 72%; }
+.date { font-size: 11px; color: oklch(0.75 0.25 322); }
+.card strong { display: block; font-size: 15px; margin: 4px 0 6px; }
+.card p { font-size: 12px; color: var(--muted-fg); margin: 0 0 10px; max-width: none; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { border: 1px solid var(--border); padding: 2px 8px; font-size: 11px; color: var(--pink); }
+
+pre { margin: 20px 0 0; padding: 14px 16px; overflow-x: auto; background: #1a1b26; color: #a9b1d6; border: 1px solid var(--border); font: 12px/1.6 var(--font); }
+.k { color: #bb9af7; } .c { color: #8189b8 !important; } .f { color: #7aa2f7; } .s { color: #9ece6a; } .t { color: #2ac3de; } .p { color: #89ddff; } .v { color: #c0caf5; } .c { color: #565f89; font-style: italic; } .n { color: #ff9e64; }
+
+aside { position: sticky; top: 96px; align-self: start; margin-top: 24px; border: 1px solid var(--border); padding: 14px; background: color-mix(in oklch, var(--bg) 60%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+aside h3 { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; color: var(--muted-fg); font-weight: 500; }
+aside input::placeholder { color: var(--muted-fg); }
+aside input { width: 100%; background: transparent; border: 1px solid oklch(1 0 0 / 35%); color: var(--fg); font: 12px var(--font); padding: 7px 9px; margin-bottom: 12px; }
+aside .tags .tag { color: var(--muted-fg); background: none; cursor: pointer; font-family: var(--font); transition: color 0.2s; }
+aside .tags .tag:hover { color: var(--fg); }
+
+/* ---------- rain on glass (canvas) ---------- */
+.glassbox { position: absolute; inset: 0; pointer-events: none; }
+canvas.glass { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#windowGlass { position: fixed; inset: 0; z-index: 0;
+  -webkit-mask: linear-gradient(to right, #000 0 16%, rgb(0 0 0 / 0.3) 36% 64%, #000 84%); mask: linear-gradient(to right, #000 0 16%, rgb(0 0 0 / 0.3) 36% 64%, #000 84%); }
+
+/* ---------- 雨 (yu, rain) ---------- */
+.kanji { font-family: 'Noto Sans JP', var(--font); line-height: 1; pointer-events: none; user-select: none; }
+.kanji-side { display: block; text-align: center; font-size: 64px; font-weight: 300; padding: 18px 0 8px; color: color-mix(in oklch, var(--neon) 22%, transparent); }
+.kanji-sign { font-size: 22px; font-weight: 500; padding: 5px 4px; border: 1px solid color-mix(in oklch, var(--neon-2) 60%, transparent); color: color-mix(in oklch, var(--neon-2) 30%, white);
+  text-shadow: 0 0 3px var(--neon-2), 0 0 10px var(--neon-2), 0 0 22px color-mix(in oklch, var(--neon-2) 60%, transparent);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--neon-2) 45%, transparent), inset 0 0 8px color-mix(in oklch, var(--neon-2) 30%, transparent); }
+.header-right { display: flex; align-items: center; gap: 14px; }
+
+/* 雨 as the phone menu button: when the header sign is on, it replaces the hamburger */
+.menu-kanji { display: none; }
+:root.kanji-menu .menu-btn { border: 0; width: auto; height: auto; }
+:root.kanji-menu .menu-btn svg { display: none; }
+:root.kanji-menu .menu-btn .menu-kanji { display: inline-block; }
+@media (max-width: 1023px) { :root.kanji-menu #kanjiSign { display: none; } }
+.menu-btn[aria-expanded="true"] .menu-kanji { background: color-mix(in oklch, var(--neon-2) 18%, transparent); }
+@media (max-width: 1023px) {
+  nav.side.open { display: flex; position: fixed; z-index: 40; top: calc(72px + env(safe-area-inset-top, 0px)); left: 0; bottom: 0; width: min(260px, 80vw); margin: 0;
+    padding-left: max(8px, env(safe-area-inset-left, 0px)); background: color-mix(in oklch, var(--bg) 88%, transparent); border-width: 0 1px 0 0; }
+}
+
+/* ---------- readability options from the design audit ---------- */
+:root.rd-type body { font-size: 15px; line-height: 1.7; }
+:root.rd-type h1 { font-size: 30px; }
+:root.rd-type h2 { font-size: 19px; }
+:root.rd-type nav.side a { font-size: 14px; }
+:root.rd-type .card strong { font-size: 17px; }
+:root.rd-type .card p { font-size: 14px; }
+:root.rd-type .date, :root.rd-type .tag { font-size: 12px; letter-spacing: 0.02em; }
+:root.rd-type aside input { font-size: 14px; }
+:root.rd-type aside h3 { font-size: 12px; }
+:root.rd-type pre { font-size: 13px; }
+:root.rd-type .card { grid-template-columns: 128px minmax(0, 1fr); }
+:root.rd-soft body { color: oklch(0.9 0.006 326); }
+:root.rd-soft p { color: oklch(0.9 0.006 326); }
+:root.rd-soft h1, :root.rd-soft h2, :root.rd-soft .card strong { color: oklch(0.94 0.004 326); }
+:root.rd-measure main > * { max-width: 72ch; }
+:root[data-measure="80"] { --measure: 80ch; }
+:root[data-measure="full"] { --measure: none; }
+
+/* ---------- spike controls ---------- */
+.controls { position: fixed; z-index: 50; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: min(300px, calc(100vw - 24px));
+  background: oklch(0.18 0.012 324 / 0.96); border: 1px solid oklch(1 0 0 / 16%); font-size: 12px; }
+.controls summary { cursor: pointer; padding: 10px 12px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
+.controls summary::after { content: "–"; color: var(--muted-fg); }
+.controls:not([open]) summary::after { content: "+"; }
+.controls .body { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.controls fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.controls legend { color: var(--muted-fg); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; padding: 0; }
+.seg { display: flex; border: 1px solid oklch(1 0 0 / 15%); }
+.seg label { flex: 1; text-align: center; padding: 5px 0; cursor: pointer; color: var(--muted-fg); }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--primary); color: var(--fg); }
+.seg label:has(input:focus-visible) { outline: 1px solid var(--neon); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.controls select, .controls button { font: 12px var(--font); background: var(--card); color: var(--fg); border: 1px solid oklch(1 0 0 / 15%); padding: 5px 8px; }
+.controls button { cursor: pointer; }
+.controls input[type=range] { width: 100%; accent-color: var(--primary-bright); }
+.note { color: var(--muted-fg); font-size: 11px; margin: 0; }
+
+@media (max-width: 1279px) { .shell { grid-template-columns: 200px minmax(0, 1fr); } aside { display: none; } }
+@media (max-width: 1023px) { .shell { grid-template-columns: minmax(0, 1fr); } nav.side { display: none; } .menu-btn { display: inline-grid; place-items: center; } .logo { font-size: 24px; } }
+@media (max-width: 480px) { .card { grid-template-columns: 72px minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .fog, .rain, .logo .name, .logo .tld { animation: none !important; } }
+</style>
+
+<div class="fog" id="fog"></div>
+<div id="windowWrap" hidden><div class="glassbox" id="windowGlass"></div></div>
+<div class="drizzle moving" id="drizzle"><div class="rain far"></div><div class="rain"></div></div>
+
+<header id="header">
+  <div class="rainbox" id="headerRain"><div class="glassbox" id="headerGlass"></div></div>
+  <div class="header-inner">
+    <a class="logo power-on" id="logo" href="#top"><span class="name">evanjones</span><span class="tld">.dev</span></a>
+    <div class="header-right">
+    <span class="kanji kanji-sign" id="kanjiSign" aria-hidden="true" hidden>雨</span>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Open navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="kanji kanji-sign menu-kanji" aria-hidden="true">雨</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="shell" id="top">
+  <nav class="side" aria-label="Site">
+    <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</a>
+    <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>About</a>
+    <a href="#top" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Blog</a>
+    <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11 7"/></svg>Open Source</a>
+    <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>Research</a>
+    <hr>
+    <a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 00-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>GitHub</a>
+    <span class="kanji kanji-side" id="kanjiSide" aria-hidden="true" title="雨 (yu): rain">雨</span>
+  </nav>
+
+  <main class="prose">
+    <h1>Blog</h1>
+    <p>I try to focus my writing on a core set of topics, including LLMOps, learning <em>X</em> (a series where I track and document my journey learning a new skill set); data structures and algorithms; and architectural patterns and templates. Everything else falls into a <a href="#top">musings bucket</a>.</p>
+    <p>I prefer a published post over a perfect post, so think of them as parts of an on-going conversation. Ideas, like code base, mature through continued practice and refactoring.</p>
+
+    <a class="card" href="#top">
+      <div class="thumb"><svg viewBox="0 0 100 100" fill="none" stroke-width="5"><ellipse cx="50" cy="50" rx="42" ry="16" stroke="oklch(0.74 0.238 322.16)"/><ellipse cx="50" cy="50" rx="42" ry="16" stroke="oklch(0.789 0.154 211.53)" transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="16" stroke="oklch(0.718 0.202 349.761)" transform="rotate(-60 50 50)"/><circle cx="50" cy="50" r="7" fill="oklch(0.96 0.05 330)" stroke="none"/></svg></div>
+      <div>
+        <span class="date">Monday, June 10, 2024</span>
+        <strong>How to Conceptualize Remix vs React</strong>
+        <p>Remix, a server-side framework built on React, bridges the client-server divide. This deep dive compares Remix and React's semantic model, using the traditional MVC framework as an anchor.</p>
+        <span class="tags"><span class="tag">Front-End</span><span class="tag">Engineering</span><span class="tag">React</span><span class="tag">Remix</span></span>
+      </div>
+    </a>
+
+    <h2>Code blocks in tokyo-night</h2>
+<pre><code><span class="k">export default function</span> <span class="f">Projects</span><span class="p">()</span> <span class="p">{</span>
+  <span class="k">const</span> <span class="v">projects</span> <span class="p">=</span> <span class="f">useLoaderData</span><span class="p">&lt;</span><span class="k">typeof</span> <span class="v">loader</span><span class="p">&gt;();</span>
+  <span class="k">const</span> <span class="p">{</span> <span class="v">state</span> <span class="p">}</span> <span class="p">=</span> <span class="f">useNavigation</span><span class="p">();</span>
+  <span class="k">const</span> <span class="v">busy</span> <span class="p">=</span> <span class="v">state</span> <span class="p">===</span> <span class="s">"submitting"</span><span class="p">;</span>
+  <span class="c">// focus the input when the action returns errors</span>
+  <span class="t">React</span><span class="p">.</span><span class="f">useEffect</span><span class="p">(()</span> <span class="k">=&gt;</span> <span class="p">{</span> <span class="p">...</span> <span class="p">},</span> <span class="p">[</span><span class="v">actionData</span><span class="p">]);</span>
+  <span class="k">return</span> <span class="n">null</span><span class="p">;</span>
+<span class="p">}</span></code></pre>
+    <p style="margin-top:16px">Tab through the page to see the neon focus ring, and hover a link or the card.</p>
+  </main>
+
+  <aside>
+    <h3>Search &amp; filter</h3>
+    <input id="search" type="search" placeholder="Search posts…" aria-label="Search posts">
+    <div class="tags"><button class="tag" type="button">Engineering</button><button class="tag" type="button">Front-End</button><button class="tag" type="button">React</button><button class="tag" type="button">Remix</button></div>
+  </aside>
+</div>
+
+<details class="controls" id="controls" open>
+  <summary>Spike controls</summary>
+  <div class="body">
+    <fieldset><legend>Fog glow</legend>
+      <div class="seg"><label><input type="radio" name="fog" id="fog-off" value="0">Off</label><label><input type="radio" name="fog" id="fog-subtle" value="0.55" checked>Subtle</label><label><input type="radio" name="fog" id="fog-medium" value="1">Medium</label></div>
+    </fieldset>
+    <fieldset><legend>Rain on glass</legend>
+      <div class="seg"><label><input type="radio" name="glass" value="off">Off</label><label><input type="radio" name="glass" value="header">Header</label><label><input type="radio" name="glass" value="window" checked>Window</label></div>
+      <div class="seg"><label><input type="radio" name="drops" value="refract">Lens drops</label><label><input type="radio" name="drops" value="sprite" checked>Sprites (v2)</label></div>
+      <label class="row" for="strength">Rain <span id="strengthVal">30</span></label>
+      <input type="range" id="strength" min="5" max="100" value="30">
+      <label class="row" for="haze">Condensation <span id="hazeVal">50</span></label>
+      <input type="range" id="haze" min="0" max="100" value="50">
+    </fieldset>
+    <fieldset><legend>Readability (audit)</legend>
+      <label class="row" for="rd-type">Bigger type scale <input type="checkbox" id="rd-type"></label>
+      <label class="row" for="rd-soft">Softer body text <input type="checkbox" id="rd-soft"></label>
+      <div class="seg"><label><input type="radio" name="measure" value="68" checked>Text 68ch</label><label><input type="radio" name="measure" value="80">80ch</label><label><input type="radio" name="measure" value="full">Full</label></div>
+      <label class="row" for="rd-measure">Cards and code at text width <input type="checkbox" id="rd-measure"></label>
+    </fieldset>
+    <fieldset><legend>Extras</legend>
+      <label class="row" for="drizzle-on">Streak drizzle at page edges <input type="checkbox" id="drizzle-on" checked></label>
+      <label class="row" for="cyan-on">Cyan second accent <input type="checkbox" id="cyan-on" checked></label>
+    </fieldset>
+    <fieldset><legend>雨 (yu, rain)</legend>
+      <div class="seg"><label><input type="radio" name="kanji" id="kanji-off" value="off">Off</label><label><input type="radio" name="kanji" id="kanji-side" value="side">Sidebar</label><label><input type="radio" name="kanji" id="kanji-sign" value="sign" checked>Header sign</label></div>
+    </fieldset>
+    <fieldset><legend>Logo lettering</legend>
+      <div class="row"><select id="logoFont" aria-label="Logo lettering"><option>Monoton</option><option>Tilt Neon</option><option>Neonderthaw</option><option>Geist Mono</option></select><button type="button" id="replay">Replay power-on</button></div>
+    </fieldset>
+    <p class="note" id="rmNote" hidden>Your system asks for reduced motion, so the rain, drift and flicker are paused.</p>
+  </div>
+</details>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+
+  // Streak tile for the CSS drizzle at the page edges.
+  const streaks = [[8,6,22,.9],[31,40,16,.6],[52,12,28,.8],[70,70,18,.5],[94,30,24,.9],[17,96,20,.7],[44,118,14,.5],[83,104,26,.8],[108,58,16,.6],[62,140,12,.4],[3,132,18,.6],[100,146,10,.5]];
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='160'>${streaks.map(([x,y,l,o]) => `<line x1='${x}' y1='${y}' x2='${x-l*0.22}' y2='${y+l}' stroke='white' stroke-opacity='${o}' stroke-width='1.1' stroke-linecap='round'/>`).join('')}</svg>`;
+  root.style.setProperty('--streaks', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+
+  // ---------------- rain on glass ----------------
+  // Simulation: beads land at random, merge when they touch, and once heavy
+  // enough slide down in fits and starts, sweeping up beads and leaving a
+  // trail. Sliding drops wipe clear streaks through a condensation layer that
+  // slowly refogs.
+  // Rendering ("lens drops"): every drop is drawn into an offscreen map as a
+  // normal-map sprite (surface slope in R/G, thickness in B). A WebGL shader
+  // then looks through each drop at a blurred field of neon lights, so each
+  // drop shows a small inverted view of the lights, with a dark rim and a
+  // highlight, the way rain on a window looks at night.
+  const PINK = '244,114,210', MAUVE = '214,170,235', CYAN = '103,232,249';
+  function colorSprite(tint) {
+    const n = 64, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+    let gr = g.createRadialGradient(n*.5, n*.62, n*.04, n*.5, n*.5, n*.5);
+    gr.addColorStop(0, 'rgba(255,255,255,0.02)'); gr.addColorStop(.7, `rgba(${tint},0.06)`); gr.addColorStop(.88, `rgba(${tint},0.22)`); gr.addColorStop(.96, 'rgba(255,255,255,0.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(n/2, n/2, n/2, 0, 7); g.fill();
+    gr = g.createRadialGradient(n*.5, n*.3, n*.18, n*.5, n*.5, n*.5);
+    gr.addColorStop(.72, 'rgba(0,0,0,0)'); gr.addColorStop(.93, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(n/2, n/2, n/2, 0, 7); g.fill();
+    gr = g.createRadialGradient(n*.38, n*.3, 0, n*.38, n*.3, n*.15);
+    gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(n*.38, n*.3, n*.15, 0, 7); g.fill();
+    return c;
+  }
+  const NORMAL = (() => {
+    const n = 96, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); const img = g.createImageData(n, n);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const dx = (x + .5) / n * 2 - 1, dy = (y + .5) / n * 2 - 1, d = Math.hypot(dx, dy), k = (y * n + x) * 4;
+      if (d >= 1) continue;
+      const z = Math.sqrt(1 - d * d);
+      img.data[k] = 128 + dx * 127; img.data[k+1] = 128 + dy * 127; img.data[k+2] = z * 255; img.data[k+3] = 255 * Math.min(1, (1 - d) * 5);
+    }
+    g.putImageData(img, 0, 0); return c;
+  })();
+  const VS = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p, 0., 1.); }';
+  const FS = `precision mediump float;
+    varying vec2 v; uniform sampler2D drops, lights; uniform vec2 px;
+    void main(){
+      vec4 d = texture2D(drops, v);
+      if (d.a < .01) { gl_FragColor = vec4(0.); return; }
+      vec2 n = d.rg * 2. - 1.;
+      float t = d.b;
+      vec3 scene = texture2D(lights, v - n * 90. * px).rgb;      // inverted, shrunken view through the lens
+      vec3 col = scene * (.6 + .9 * t) + .02;                         // the thin edge bends light away: darker rim
+      vec3 N = normalize(vec3(n, max(t, .08)));
+      col += pow(max(dot(N, normalize(vec3(-.35, -.6, .72))), 0.), 30.) * .8;   // highlight, top left
+      col += smoothstep(.25, 0., t) * .05;                        // faint edge sheen
+      float a = d.a * .9;
+      gl_FragColor = vec4(col * a, a);
+    }`;
+  function compile(gl) {
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const tex = unit => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+    const drops = tex(0), lights = tex(1);
+    gl.uniform1i(gl.getUniformLocation(prog, 'drops'), 0); gl.uniform1i(gl.getUniformLocation(prog, 'lights'), 1);
+    return { drops, lights, px: gl.getUniformLocation(prog, 'px') };
+  }
+  const mk = () => { const c = document.createElement('canvas'); c.className = 'glass'; c.setAttribute('aria-hidden', 'true'); return c; };
+  class Glass {
+    constructor(box) {
+      this.box = box;
+      this.hazeC = mk(); this.spriteC = mk(); this.glC = mk();
+      box.append(this.hazeC, this.spriteC, this.glC);
+      this.f = this.hazeC.getContext('2d'); this.sg = this.spriteC.getContext('2d');
+      this.map = document.createElement('canvas'); this.m = this.map.getContext('2d');
+      try { this.gl = this.glC.getContext('webgl', { premultipliedAlpha: true, antialias: false }); if (this.gl) this.glx = compile(this.gl); } catch (e) { console.warn(e); this.gl = null; }
+      this.drops = []; this.rain = .3; this.haze = .5; this.slideAt = 6.5; this.on = false; this.cyan = false;
+      this.setMode('sprite'); this.setTint(false);
+      new ResizeObserver(() => this.resize()).observe(box);
+    }
+    setMode(mode) { this.mode = this.gl ? mode : 'sprite'; this.glC.hidden = this.mode !== 'refract'; this.spriteC.hidden = this.mode !== 'sprite'; if (this.W) this.draw(); }
+    setTint(cyan) { this.cyan = cyan; this.sprites = [colorSprite(PINK), colorSprite(cyan ? CYAN : MAUVE)]; if (this.W) { this.buildLights(); this.draw(); } }
+    buildLights() {
+      // A blurred field of city lights for the drops to look through.
+      if (!this.gl) return;
+      const c = document.createElement('canvas'), w = Math.max(32, Math.ceil(this.W / 2)), h = Math.max(32, Math.ceil(this.H / 2));
+      c.width = w; c.height = h; const g = c.getContext('2d');
+      // base: the same dusky glow the page shows, so drops sit in their surroundings
+      g.fillStyle = 'rgb(30,20,34)'; g.fillRect(0, 0, w, h);
+      for (const [fx, fy, fr, tint, a] of [[.15, .2, .55, PINK, .35], [.85, .15, .5, this.cyan ? CYAN : MAUVE, .3], [.75, .8, .6, '232,121,249', .3], [.25, .9, .45, this.cyan ? CYAN : PINK, .22]]) {
+        const R = fr * Math.max(w, h), gr = g.createRadialGradient(fx * w, fy * h, 0, fx * w, fy * h, R); gr.addColorStop(0, `rgba(${tint},${a})`); gr.addColorStop(1, `rgba(${tint},0)`);
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      }
+      const tints = [PINK, PINK, '232,121,249', this.cyan ? CYAN : MAUVE, this.cyan ? CYAN : '192,132,252', '255,196,140', '255,240,250'];
+      const count = Math.round(w * h / 700) + 12;
+      for (let i = 0; i < count; i++) {
+        const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() ** 2 * 12, tint = tints[Math.floor(Math.random() * tints.length)];
+        const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${tint},${.5 + Math.random() * .5})`); gr.addColorStop(1, `rgba(${tint},0)`);
+        g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      const gl = this.gl; gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    }
+    resize() {
+      const r = this.box.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      this.W = r.width; this.H = r.height;
+      this.hazeC.width = this.map.width = Math.round(r.width); this.hazeC.height = this.map.height = Math.round(r.height);
+      for (const cv of [this.spriteC, this.glC]) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      this.sg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.f.fillStyle = 'rgb(235,222,245)'; this.f.fillRect(0, 0, this.W, this.H);
+      if (this.gl) { this.gl.viewport(0, 0, this.glC.width, this.glC.height); this.gl.uniform2f(this.glx.px, 1 / this.W, 1 / this.H); this.buildLights(); }
+      this.drops = this.drops.filter(d => d.x < this.W && d.y < this.H);
+      if (!this.warm) { this.warm = true; for (let i = 0; i < 240; i++) this.step(1/30); }
+      this.draw();
+    }
+    wipe(x, y, rx, ry) { const f = this.f; f.globalCompositeOperation = 'destination-out'; f.beginPath(); f.ellipse(x, y, rx, ry, 0, 0, 7); f.fill(); f.globalCompositeOperation = 'source-over'; }
+    land(x, y, r) {
+      for (const d of this.drops) {
+        if (d.moving || d.dead) continue;
+        const dx = d.x - x, dy = d.y - y, rr = d.r + r;
+        if (dx*dx + dy*dy < rr*rr) {
+          d.r = Math.sqrt(d.r*d.r + r*r); d.x = (d.x*d.r + x*r) / (d.r + r); d.life = undefined;
+          if (d.r > this.slideAt) { d.moving = true; d.vy = 0; }
+          return;
+        }
+      }
+      this.drops.push({ x, y, r, vy: 0, moving: r > this.slideAt, trail: 0, wob: Math.random()*6.3, stick: 0, t: Math.random() < x / this.W ? 1 : 0 });
+      this.wipe(x, y, r*.8, r*.8);
+    }
+    step(dt) {
+      const W = this.W, H = this.H; if (!W) return;
+      const area = W * H / 1e5;
+      let n = (2 + 26 * this.rain) * area * dt;
+      while (n > 0) { if (Math.random() < n) { const big = Math.random() < .07; this.land(Math.random()*W, Math.random()*H, big ? 4 + Math.random()*3.5 : 1.4 + Math.random()*2); } n -= 1; }
+      const movers = [];
+      for (const d of this.drops) {
+        if (!d.moving) continue;
+        movers.push(d);
+        if (d.stick > 0) { d.stick -= dt; continue; }
+        if (Math.random() < dt * .7) { d.stick = Math.random() * .6; d.vy *= .2; continue; }
+        d.vy = Math.min(d.vy + 140 * dt * (d.r / 4), 30 + d.r * 26);
+        const dy = d.vy * dt; d.y += dy; d.wob += dt * (2 + Math.random()*3);
+        d.x += Math.sin(d.wob) * .18 + (Math.random() - .5) * .5;
+        this.wipe(d.x, d.y, d.r * 1.05, d.r * 1.5);
+        d.trail += dy;
+        if (d.trail > 8 + Math.random() * 22) {
+          d.trail = 0;
+          if (Math.random() < .75) {
+            const tr = Math.max(1.1, d.r * (.16 + Math.random() * .18));
+            this.drops.push({ x: d.x + (Math.random() - .5), y: d.y - d.r * 1.3, r: tr, vy: 0, moving: false, trail: 0, wob: 0, stick: 0, t: d.t, life: 5 + Math.random() * 12 });
+            d.r = Math.max(2.4, d.r - tr * .3);
+          }
+        }
+        if (d.r < 3.8) d.moving = false;
+      }
+      if (movers.length) for (const d of this.drops) {
+        if (d.moving || d.dead || d.life !== undefined) continue;
+        for (const m of movers) { const dx = d.x - m.x, dy = d.y - m.y, rr = m.r + d.r; if (dy > -m.r * .3 && dx*dx + dy*dy < rr*rr) { m.r = Math.min(12, Math.sqrt(m.r*m.r + d.r*d.r*.8)); d.dead = true; break; } }
+      }
+      for (const d of this.drops) if (d.life !== undefined && (d.life -= dt) <= 0) d.dead = true;
+      this.drops = this.drops.filter(d => !d.dead && d.y - d.r < H + 12);
+      const max = Math.round((180 + 700 * this.rain) * Math.min(area / 8, 1.6) + 60);
+      if (this.drops.length > max) { let extra = this.drops.length - max; this.drops = this.drops.filter(d => d.moving || extra-- <= 0); }
+      this.f.fillStyle = `rgba(235,222,245,${Math.min(1, dt * .18)})`; this.f.fillRect(0, 0, W, H);
+    }
+    draw() {
+      if (!this.W) return;
+      this.hazeC.style.opacity = (.1 * this.haze).toFixed(3);
+      if (this.mode === 'refract') {
+        const m = this.m; m.clearRect(0, 0, this.W, this.H);
+        for (const d of this.drops) { const h = d.moving ? d.r * 2.6 : d.r * 2; m.drawImage(NORMAL, d.x - d.r, d.y - h * .55, d.r * 2, h); }
+        const gl = this.gl; gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.map);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      } else {
+        const g = this.sg; g.clearRect(0, 0, this.W, this.H);
+        for (const d of this.drops) { const h = d.moving ? d.r * 2.5 : d.r * 2; g.drawImage(this.sprites[d.t], d.x - d.r, d.y - h * .55, d.r * 2, h); }
+      }
+    }
+    start() {
+      if (this.on) return; this.on = true; this.resize();
+      if (reduced) return;
+      let last = performance.now();
+      const tick = t => { if (!this.on) return; requestAnimationFrame(tick); const dt = (t - last) / 1000; if (dt < 1/31) return; last = t; this.step(Math.min(dt, .1)); this.draw(); };
+      requestAnimationFrame(tick);
+    }
+    stop() { this.on = false; }
+  }
+  const headerGlass = new Glass($('headerGlass'));
+  const windowGlass = new Glass($('windowGlass'));
+  document.addEventListener('visibilitychange', () => {
+    document.querySelectorAll('.rain,.fog').forEach(el => el.style.animationPlayState = document.hidden ? 'paused' : 'running');
+    if (document.hidden) { headerGlass.stop(); windowGlass.stop(); } else apply();
+  });
+
+  // ---------------- controls ----------------
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  const val = name => document.querySelector(`input[name=${name}]:checked`).value;
+  function apply() {
+    root.style.setProperty('--fog', val('fog'));
+    const glass = val('glass'), cyan = $('cyan-on').checked;
+    const rain = $('strength').value / 100, haze = $('haze').value / 100;
+    $('strengthVal').textContent = $('strength').value; $('hazeVal').textContent = $('haze').value;
+    const drops = val('drops');
+    for (const gl of [headerGlass, windowGlass]) { gl.rain = rain; gl.haze = haze; if (gl.cyan !== cyan) gl.setTint(cyan); if (gl.mode !== drops) gl.setMode(drops); }
+    $('headerRain').hidden = glass !== 'header';
+    $('windowWrap').hidden = glass !== 'window';
+    if (glass === 'header' && !document.hidden) headerGlass.start(); else headerGlass.stop();
+    if (glass === 'window' && !document.hidden) windowGlass.start(); else windowGlass.stop();
+    root.style.setProperty('--rain-alpha', (.27 * .6).toFixed(3));
+    $('drizzle').hidden = !$('drizzle-on').checked;
+    root.classList.toggle('cyan', cyan);
+    for (const k of ['rd-type', 'rd-soft', 'rd-measure']) root.classList.toggle(k, $(k).checked);
+    root.dataset.measure = val('measure');
+    const k = val('kanji');
+    $('kanjiSide').hidden = k !== 'side'; $('kanjiSign').hidden = k !== 'sign';
+    root.classList.toggle('kanji-menu', k === 'sign');
+    const f = $('logoFont').value;
+    root.dataset.logo = f; root.style.setProperty('--logo-font', `'${f}', 'Geist Mono', ui-monospace, sans-serif`);
+    store.set('rain-spike-2', JSON.stringify({ ms: val('measure'), rt: $('rd-type').checked, rs: $('rd-soft').checked, rm: $('rd-measure').checked, fog: val('fog'), glass, drops, s: $('strength').value, h: $('haze').value, d: $('drizzle-on').checked, c: cyan, k, f }));
+  }
+  try {
+    const saved = JSON.parse(store.get('rain-spike-2') || 'null');
+    if (saved) {
+      const pick = (name, v) => { const el = document.querySelector(`input[name=${name}][value="${v}"]`); if (el) el.checked = true; };
+      pick('fog', saved.fog); pick('glass', saved.glass); if (saved.ms) pick('measure', saved.ms); $('rd-type').checked = !!saved.rt; $('rd-soft').checked = !!saved.rs; $('rd-measure').checked = !!saved.rm; if (saved.drops) pick('drops', saved.drops); pick('kanji', saved.k);
+      $('strength').value = saved.s; $('haze').value = saved.h;
+      $('drizzle-on').checked = saved.d; $('cyan-on').checked = saved.c; $('logoFont').value = saved.f;
+    }
+  } catch {}
+  $('controls').addEventListener('input', apply);
+  $('menuBtn').addEventListener('click', () => { const nav = document.querySelector('nav.side'), open = !nav.classList.contains('open'); nav.classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', open); $('menuBtn').setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation'); });
+  $('replay').addEventListener('click', () => { const logo = $('logo'); logo.classList.remove('power-on'); void logo.offsetWidth; logo.classList.add('power-on'); });
+  if (reduced) $('rmNote').hidden = false;
+  if (innerWidth < 700) $('controls').open = false;
+  apply();
+})();
+</script>

@@ -10,6 +10,11 @@ import { Separator } from '~/components/ui/separator'
 import { navLinks, socialLinks } from '~/lib/navigation'
 import { cn, normalizePathname } from '~/lib/utils'
 
+// Shared row style: full-width, 14px, explicit colour transitions (no
+// transition-all), positioned so the active row can draw its neon bar.
+const NAV_ITEM =
+    'relative h-auto w-full justify-start gap-3 px-3 py-2 text-[14px] font-normal transition-[color,background-color] focus:bg-transparent'
+
 function NavigationList() {
     const pathname = normalizePathname(useLocation().pathname)
     return (
@@ -23,24 +28,27 @@ function NavigationList() {
                 return (
                     <NavigationMenuItem
                         key={link.href}
-                        className={cn([
-                            'px-0 py-2 m-0 w-full border-l-2',
-                            active
-                                ? 'border-ring bg-primary/10'
-                                : 'border-transparent hover:border-ring/60 hover:bg-secondary/70',
-                        ])}
+                        className="m-0 w-full p-0"
                     >
                         <NavigationMenuLink
                             asChild
                             className={cn([
                                 navigationMenuTriggerStyle(),
-                                'bg-transparent gap-4 font-bold',
+                                NAV_ITEM,
                                 active
-                                    ? 'text-primary'
-                                    : 'text-accent-foreground/70 hover:text-accent-foreground focus:text-accent-foreground',
+                                    ? [
+                                          'bg-neon/10 text-foreground hover:bg-neon/15 focus:bg-neon/10',
+                                          // the lit sign: a glowing neon bar on the left
+                                          'before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:bg-neon',
+                                          'before:shadow-[0_0_6px_var(--neon),0_0_14px_var(--neon)]',
+                                      ]
+                                    : 'bg-transparent text-muted-foreground hover:text-foreground',
                             ])}
                         >
-                            <Link to={link.href}>
+                            <Link
+                                to={link.href}
+                                aria-current={active ? 'page' : undefined}
+                            >
                                 <link.icon size={18} />
                                 {link.title}
                             </Link>
@@ -56,18 +64,15 @@ function SocialList() {
     return (
         <NavigationMenuList className="w-[200px] flex-col items-start">
             {socialLinks.map(link => (
-                <NavigationMenuItem
-                    key={link.href}
-                    className="m-0 w-full px-0 py-2 hover:bg-secondary/70"
-                >
+                <NavigationMenuItem key={link.href} className="m-0 w-full p-0">
                     <NavigationMenuLink
                         target="_blank"
                         rel="noopener noreferrer"
                         href={link.href}
                         className={cn([
                             navigationMenuTriggerStyle(),
-                            'bg-transparent gap-4 font-bold',
-                            'text-accent-foreground/70 hover:text-accent-foreground focus:text-accent-foreground',
+                            NAV_ITEM,
+                            'bg-transparent text-muted-foreground hover:text-foreground',
                         ])}
                     >
                         <link.icon size={18} />
@@ -82,7 +87,7 @@ function SocialList() {
 export default function Navigation() {
     return (
         <NavigationMenu
-            className="not-prose flex-col border bg-card/40"
+            className="not-prose flex-col border bg-background/60 p-2 backdrop-blur-sm"
             orientation="vertical"
         >
             <NavigationList />

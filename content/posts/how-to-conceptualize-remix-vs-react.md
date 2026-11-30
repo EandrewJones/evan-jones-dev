@@ -2,7 +2,7 @@
 title: "How to Conceptualize Remix vs React"
 description: "Remix, a server-side framework built on React, bridges the client-server divide. This deep dive compares Remix and React's semantic model, using the traditional MVC framework as an anchor. Discover why Remix might be your next go-to tool."
 publishedAt: "2024-06-10T00:20:43.707Z"
-image: "/images/content/how-to-conceptualize-remix-vs-react.jpg"
+image: "/images/content/how-to-conceptualize-remix-vs-react.png"
 categories:
   - "Front-End"
   - "Engineering"

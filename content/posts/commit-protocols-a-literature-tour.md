@@ -170,15 +170,15 @@ The last family is writers that can't reach anyone, or don't want to wait.
 
 Bayou, from 1995, is the one system in this set built for mostly disconnected replicas. One primary per collection commits updates, because "requiring a majority of these laptops to be in communication" is unrealistic. Other replicas apply writes **tentatively**, then roll them back and redo them once the primary fixes the order. Users see tentative results grayed out until they're committed ([Bayou](https://doi.org/10.1145/224056.224070)).
 
-| System                                                                                 | The commit record   | Notes                                                                                   |
-| -------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
-| [Bayou](https://doi.org/10.1145/224056.224070)                                         | The primary's order | Everything else is tentative until the primary has seen it                              |
-| Git, before you push                                                                   | Nothing yet         | Local commits are tentative; the push is the commit                                     |
-| [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) / Riak | None                | Concurrent writes become siblings tracked by vector clocks; the application merges them |
-| [CouchDB](https://docs.couchdb.org/en/stable/replication/conflicts.html)               | None                | Every replica picks the same winning revision and keeps the losers for the application  |
-| [CRDTs](https://inria.hal.science/inria-00609399) (Automerge, Yjs)                     | None needed         | Operations commute, so every order gives the same result                                |
+| System                                                                                                  | The commit record   | Notes                                                                                   |
+| ------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------- |
+| [Bayou](https://doi.org/10.1145/224056.224070)                                                          | The primary's order | Everything else is tentative until the primary has seen it                              |
+| Git, before you push                                                                                    | Nothing yet         | Local commits are tentative; the push is the commit                                     |
+| [Dynamo](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf) / Riak                  | None                | Concurrent writes become siblings tracked by vector clocks; the application merges them |
+| [CouchDB](https://docs.couchdb.org/en/stable/replication/conflicts.html)                                | None                | Every replica picks the same winning revision and keeps the losers for the application  |
+| [Conflict-free replicated data types](https://inria.hal.science/inria-00609399) (CRDTs: Automerge, Yjs) | None needed         | Operations commute, so every order gives the same result                                |
 
-The theory says when you can get away with no record. Kleppmann and Howard prove a peer-to-peer database can tolerate arbitrary bad actors only if every transaction commutes with respect to the application's invariants ([BEC](https://arxiv.org/abs/2012.00472)). Anything like "this seat is still free" or "this file still has the version I read" doesn't commute, so it needs a single orderer. CRDTs are what's left when you only allow operations that do.
+The theory says when you can get away with no record. Kleppmann and Howard prove a peer-to-peer database can tolerate arbitrary bad actors only if every transaction commutes with respect to the application's invariants ([BEC](https://arxiv.org/abs/2012.00472)). Anything like "this seat is still free" or "this file still has the version I read" doesn't commute, so it needs a single orderer. [Conflict-free replicated data types (CRDTs)](https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type) are what's left when you only allow operations that do.
 
 ## What this means for CambiumDB
 

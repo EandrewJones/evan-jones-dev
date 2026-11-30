@@ -8,7 +8,7 @@
     "scripts": {
         "dev": "react-router dev",
         "build": "react-router build",
-        "preview": "sirv build/client --single --port 3000",
+        "preview": "sirv build/client --single 404.html --port 3000",
         "typecheck": "react-router typegen && tsc",
         "lint": "eslint .",
         "format": "prettier --write app content"

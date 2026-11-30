@@ -7,4 +7,5 @@ export default [
     route('blog/:slug', 'routes/post.tsx'),
     route('open-source', 'routes/open-source.tsx'),
     route('research', 'routes/research.tsx'),
+    route('*', 'routes/not-found.tsx'),
 ] satisfies RouteConfig

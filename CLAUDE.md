@@ -17,7 +17,7 @@ cd website
 pnpm install
 pnpm dev          # react-router dev → http://localhost:5173 (client-rendered; no hydration happens here)
 pnpm build        # react-router build → static site in build/client (HTML + .data per route)
-pnpm preview      # sirv build/client --single → http://localhost:3000 (the only way to see the prerendered output)
+pnpm preview      # sirv build/client --single 404.html → http://localhost:3000 (the only way to see the prerendered output)
 pnpm typecheck    # react-router typegen && tsc
 pnpm lint         # eslint . (flat config, ESLint 10)
 pnpm format       # prettier --write app content
@@ -69,4 +69,4 @@ List pages (`blog`, `research`, `open-source`) share `useCategorySearch(items, t
 - Prettier (`website/.prettierrc`): 4-space indent, no semicolons, single quotes, `arrowParens: avoid`, 80 cols.
 - ESLint 10 flat config uses `@eslint/js`, `typescript-eslint`, and `eslint-plugin-react-hooks` only; `eslint-plugin-react` and `eslint-plugin-jsx-a11y` are omitted because their peer ranges stop at ESLint 9.
 - Commit messages follow Conventional Commits with a scope, e.g. `feat(content): ...`, `fix(blog): ...`, `build(deps): ...`.
-- Deploy target is the `build/client` directory on any static host; configure the host to serve `__spa-fallback.html` (or a 404 page) for unknown paths.
+- Deploy target is the `build/client` directory on a static host (Cloudflare Pages). Unknown paths must be served `404.html` (Pages does this automatically when the file exists), which `buildEnd` in `react-router.config.ts` copies from the prerendered catch-all route `routes/not-found.tsx`. Don't serve `__spa-fallback.html` for unknown paths: it is the shell rendered at `/`, so it fails hydration there and resets the theme. `pnpm preview` serves `404.html` as its fallback to match.

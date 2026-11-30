@@ -1,7 +1,7 @@
 ---
 title: "Design It Twice: Cache Tiers vs a Log on Object Storage"
 description: "Ousterhout's design it twice, applied to CambiumDB: cache tiers over S3 versus one owner per namespace writing a log, scored on the same criteria."
-publishedAt: "2026-11-30"
+publishedAt: "2026-11-28"
 series: "Commit protocols"
 seriesPart: 4
 categories:

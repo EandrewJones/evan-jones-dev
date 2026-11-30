@@ -1,7 +1,7 @@
 ---
 title: "S3 If-Match Is Not a Version Check"
 description: "An S3 ETag identifies content, not a write. How that let a slow CambiumDB writer move a version backwards, and how a nonce in every write fixed it."
-publishedAt: "2026-11-30"
+publishedAt: "2026-11-26"
 series: "Commit protocols"
 seriesPart: 3
 categories:

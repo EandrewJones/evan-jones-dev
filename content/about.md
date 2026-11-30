@@ -1,12 +1,12 @@
-Hey, I'm Evan and I build tools for people. I've worn many hats--server, cook, grad student, software engineer, CTO/founder, principal investigator, and research engineer to name a few--and I like it that way.
+Hey, I'm Evan and I build the invisible plumbing that keeps software, and the company behind it, running. I've worn many hats--server, cook, grad student, software engineer, CTO/founder, principal investigator, and research engineer to name a few--and I like it that way.
 
-I am active in the open source community where I am a core maintainer of the [Apache Flagon](https://flagon.apache.org/) suite. My attention has recently turned to the K8s ecosystem where I volunteer on the [Serving Working Group](https://github.com/kubernetes/community/tree/master/wg-serving) and contribute to [blixt](https://github.com/kubernetes-sigs/blixt), a Kubernetes SIG. Check out [open source](/open-source) to see what I'm currently working on in my spare time.
+I used to be active in open source as a core maintainer of the [Apache Flagon](https://flagon.apache.org/) suite. Later, I volunteered on the K8s [Serving Working Group](https://github.com/kubernetes/community/tree/master/archive/wg-serving) and contributed to [blixt](https://github.com/kubernetes-retired/blixt). I don't have time for it these days because of Homa, but I'm still passionate about Kubernetes and observability--they're a big part of my day job. Check out [open source](/open-source) to see what I've worked on.
 
 Everything I do is optimized for learning and laziness. When the learning stops, my boredom sinks in. If I think I'm going to have to do a thing more than once, you best believe I'm taking an extra half day to automate the process.
 
 ### Present
 
-These days I am a founding senior staff engineer at [Homa](https://tryhoma.com), an AI-powered, buyer-only real estate brokerage. I work across the stack--architecture, ops, and everything in between--building tools that help people find, tour, and buy homes.
+These days I am a founding senior staff engineer at [Homa](https://tryhoma.com), an AI-powered, buyer-only real estate brokerage. I build the plumbing behind the scenes: core architecture, key infrastructure decisions, observability, CI/CD, our experimentation platform, and internal tools. When I'm doing my job well, our users never notice, and my colleagues get so spoiled they forget things aren't always this well-oiled.
 
 Back in 2024, my wife and I relocated from Michigan's UP to Seattle in her pursuit of a PhD in cancer biology.
 
@@ -34,6 +34,6 @@ I worked full-time in both positions for two years. Despite loving the product a
 
 ### Future
 
-Turns out the startup itch won--I dove back in. Who knows where I'll be after this. Maybe I will be your colleague.
+Who knows where I'll be after this. Maybe I'll be your colleague; maybe I'll be living off the grid in Alaska. Every choice unfurls a new possible future.
 
 One thing is certain: complacency kills.

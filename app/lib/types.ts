@@ -54,6 +54,8 @@ export type OpenSourceProject = SearchableDocument & {
     role?: string
     organization?: string
     github: string
+    /** whether the owner is currently working on it (badge on the card) */
+    active: boolean
     priority: number
     image?: ImageMeta
     descriptionHtml: string

@@ -53,6 +53,16 @@ function requireString(entry: Entry, key: string): string {
     return value
 }
 
+function requireBoolean(entry: Entry, key: string): boolean {
+    const value = entry.data[key]
+    if (typeof value !== 'boolean') {
+        throw new Error(
+            `${entry.file}: frontmatter "${key}" must be true or false`
+        )
+    }
+    return value
+}
+
 function optionalString(entry: Entry, key: string): string | undefined {
     const value = entry.data[key]
     // YAML parses unquoted dates (2021-08-21) as Date objects
@@ -158,6 +168,7 @@ export async function getOpenSourceProjects(): Promise<OpenSourceProject[]> {
                 role: optionalString(entry, 'role'),
                 organization: optionalString(entry, 'organization'),
                 github: requireString(entry, 'github'),
+                active: requireBoolean(entry, 'active'),
                 priority: Number(
                     entry.data.priority ?? Number.MAX_SAFE_INTEGER
                 ),

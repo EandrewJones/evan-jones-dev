@@ -16,7 +16,7 @@ In [part 1](/blog/what-is-a-commit) I built up a claim from scratch: **every com
 
 Each table answers part 1's questions for one family: where the record lives, and what happens when the authority disappears.
 
-![Every protocol in the literature answers one question: who writes the decision record. Grouped by answer, from one coordinator to one owner on a conditional store.](/images/content/commit-07-authority-map.svg)
+![Eight families of commit protocol, by where the decision record lives: one node's log, a coordinator's log, a majority of replicas, a coordinator whose log is replicated, a log behind a sequencer, a store with a conditional write, each system the application touches, or nowhere until the writes converge.](/images/content/commit-07-authority-map.svg)
 
 ## One machine: a single node's log
 
@@ -121,7 +121,7 @@ That validation step matters for anything spanning more than one object. A singl
 
 ## One conditional write on shared storage
 
-Here the authority is a store that breaks ties itself, one name at a time. Part 1's second half, in production.
+Here the authority is a store that breaks ties itself, one name at a time: two writers try to create or replace the same name, and the store accepts exactly one. That's the second half of part 1's claim, that any store with a conditional write can hold the decision record.
 
 | System                                                                                                                                | The commit record                                                      | Notes                                                                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -148,7 +148,7 @@ So every design that commits on the bucket itself and needs throughput ends up i
 
 If there's one owner, what happens when a second process thinks it's the owner too?
 
-A lease says when an owner may _start_ acting ([Gray & Cheriton](https://doi.org/10.1145/74851.74870)). It can't stop an owner that stalled. Martin Kleppmann's point is that a lock holder can be "paused for an extended period of time," so "you simply cannot make any assumptions about timing." The fix is a fencing token the _storage_ checks ([Kleppmann](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)). Chubby's sequencers and BookKeeper's ledger fencing are exactly that.
+A lease says when an owner may _start_ acting ([Gray & Cheriton](https://doi.org/10.1145/74851.74870)). It can't stop an owner that stalled. Martin Kleppmann makes clear why that matters: a lock holder can be "paused for an extended period of time," so "you simply cannot make any assumptions about timing." The fix is a fencing token the _storage_ checks ([Kleppmann](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)). Chubby's sequencers and BookKeeper's ledger fencing are exactly that.
 
 Object storage gives you that check for free when every commit is conditional. In SlateDB, a writer with an old epoch is a "zombie writer," fenced off when a newer writer claims the next slot. In turbopuffer's queue, two live brokers are harmless because the deposed one "gets a CAS failure." The lease keeps things moving, and the conditional write keeps them correct.
 

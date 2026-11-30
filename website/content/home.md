@@ -20,4 +20,4 @@ Recently, I heard [Dax Raad](https://twitter.com/thdxr) say:
 
 > when you start to do things more publicly---you know just talking about your work, talking about just things---you have to learn to be yourself...it's surprisingly hard to be yourself. And it takes a very long time before you start to be yourself. The closer you get to that, that's when things start to work really well.
 
-This website is a way to practice being myself. 
+This website is a way to practice being myself.

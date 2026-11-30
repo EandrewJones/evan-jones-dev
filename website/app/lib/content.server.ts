@@ -143,9 +143,7 @@ export async function getResearchProjects(): Promise<ResearchProject[]> {
             } satisfies ResearchProject
         })
     )
-    return projects.sort((a, b) =>
-        byDateDesc(a.datePublished, b.datePublished)
-    )
+    return projects.sort((a, b) => byDateDesc(a.datePublished, b.datePublished))
 }
 
 export async function getOpenSourceProjects(): Promise<OpenSourceProject[]> {
@@ -158,7 +156,9 @@ export async function getOpenSourceProjects(): Promise<OpenSourceProject[]> {
                 role: optionalString(entry, 'role'),
                 organization: optionalString(entry, 'organization'),
                 github: requireString(entry, 'github'),
-                priority: Number(entry.data.priority ?? Number.MAX_SAFE_INTEGER),
+                priority: Number(
+                    entry.data.priority ?? Number.MAX_SAFE_INTEGER
+                ),
                 image: imageMeta(optionalString(entry, 'image')),
                 categories: stringList(entry, 'categories'),
                 description: text,

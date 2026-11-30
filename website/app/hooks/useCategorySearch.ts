@@ -15,10 +15,7 @@ export function useCategorySearch<T extends SearchableDocument>(
     const [queryValue, setQuery] = useState(() => searchParams.get('q') ?? '')
     const query = queryValue.trim()
 
-    const matches = useMemo(
-        () => filterDocuments(items, query),
-        [items, query]
-    )
+    const matches = useMemo(() => filterDocuments(items, query), [items, query])
 
     const toggleTag = useCallback((tag: string) => {
         setQuery(current => {

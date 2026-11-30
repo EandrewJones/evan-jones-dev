@@ -61,7 +61,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     let details = 'An unexpected error occurred.'
 
     if (isRouteErrorResponse(error)) {
-        title = error.status === 404 ? 'Page not found' : `Error ${error.status}`
+        title =
+            error.status === 404 ? 'Page not found' : `Error ${error.status}`
         details =
             error.status === 404
                 ? "The page you're looking for doesn't exist."

@@ -2,6 +2,8 @@
 title: "Commit Protocols: A Literature Tour"
 description: "Fifty years of commit protocols, from 2PC to object-storage table formats, read as answers to one question: who writes the decision record?"
 publishedAt: "2026-12-08"
+series: "Commit protocols"
+seriesPart: 2
 categories:
   - "Distributed Systems"
   - "Databases"
@@ -23,7 +25,7 @@ The cost is blocking: "The classic Two-Phase Commit protocol blocks if the coord
 Two early attempts to improve it:
 
 - **Three-phase commit** (Skeen) adds an extra state so no participant can be one step from both commit and abort. But it assumes "the network never fails" and that timeouts reliably detect crashes. It handles crashed machines, not network partitions ([Skeen](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/Ske81.pdf)).
-- **Presumed abort and presumed commit** (R*) agree in advance on what a *missing* record means, so participants can skip writes and forget outcomes sooner ([R*](https://15799.courses.cs.cmu.edu/fall2013/static/papers/p378-mohan.pdf)). That's the "missing means no" idea from part 1, and it carries straight over to object storage, where an absent object is a cheap, unambiguous answer.
+- **Presumed abort and presumed commit** (R*) agree in advance on what a _missing_ record means, so participants can skip writes and forget outcomes sooner ([R*](https://15799.courses.cs.cmu.edu/fall2013/static/papers/p378-mohan.pdf)). That's the "missing means no" idea from part 1, and it carries straight over to object storage, where an absent object is a cheap, unambiguous answer.
 
 ## A majority: consensus
 
@@ -38,7 +40,7 @@ Most of the production literature is about shortening the path to the record, no
 - **Group commit** is the oldest trick. DeWitt et al.: "The time to write the log becomes the major bottleneck." Put several transactions' commit records on the same log page, and "a single log I/O is incurred to commit all transactions within the group" ([DeWitt et al.](https://doi.org/10.1145/602259.602261)). Raft batches, Calvin batches into 10 ms epochs, Aurora batches. Everyone batches.
 - **Percolator** commits with a single-row compare-and-swap: erasing the primary lock and writing the commit record is the commit point ([Percolator](https://www.usenix.org/legacy/event/osdi10/tech/full_papers/Peng.pdf)). It's the closest classic match to committing with one conditional write.
 - **Spanner** runs 2PC over Paxos, fixing 2PC's blocking with a majority, and adds commit wait on TrueTime ([Spanner](https://research.google/pubs/spanner-googles-globally-distributed-database-2/)).
-- **Calvin** agrees on the *order* of inputs instead of the outcome, then has every replica execute deterministically ([Calvin](https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf)). The decision record is the input order.
+- **Calvin** agrees on the _order_ of inputs instead of the outcome, then has every replica execute deterministically ([Calvin](https://cs.yale.edu/homes/thomson/publications/calvin-sigmod12.pdf)). The decision record is the input order.
 - **CockroachDB's Parallel Commits** writes a STAGING record whose meaning depends on whether all of the transaction's writes replicated, so many transactions finish in one round of replication instead of two ([CockroachDB](https://doi.org/10.1145/3318464.3386134)).
 - **Aurora** declares "THE LOG IS THE DATABASE" and writes to a 4-of-6 quorum. A commit completes once the durable log position passes the transaction's commit position ([Aurora](https://doi.org/10.1145/3035918.3056101)).
 - **Aurora DSQL** makes the decision record explicit: an adjudicator checks conflicts and writes to a journal, and "What goes on the Journal isn't requests for transactions, but committed transactions" ([Brooker](https://brooker.co.za/blog/2024/12/05/inside-dsql-writes/)).
@@ -68,7 +70,7 @@ So every design that needs throughput ends up in the same place: **one owner bat
 
 If there's one owner, what happens when a second process thinks it's the owner too?
 
-A lease says when an owner may *start* acting ([Gray & Cheriton](https://doi.org/10.1145/74851.74870)). It can't stop an owner that stalled. Martin Kleppmann's point is that a lock holder can be "paused for an extended period of time," so "you simply cannot make any assumptions about timing." The fix is a fencing token the *storage* checks ([Kleppmann](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)).
+A lease says when an owner may _start_ acting ([Gray & Cheriton](https://doi.org/10.1145/74851.74870)). It can't stop an owner that stalled. Martin Kleppmann's point is that a lock holder can be "paused for an extended period of time," so "you simply cannot make any assumptions about timing." The fix is a fencing token the _storage_ checks ([Kleppmann](https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html)).
 
 Object storage gives you that check for free when every commit is conditional. In SlateDB, a writer with an old epoch is a "zombie writer," fenced off when a newer writer claims the next slot. In turbopuffer's queue, two live brokers are harmless because the deposed one "gets a CAS failure." The lease keeps things moving, and the conditional write keeps them correct.
 
@@ -89,4 +91,4 @@ Put together, the literature points one way for a store that keeps an append-onl
 - **Validate multi-path preconditions at the owner**, and commit them as one log entry.
 - **Edge nodes commit tentatively**, and the hub orders and validates them, as Bayou did.
 
-That's the design CambiumDB is moving to. The next post is about the bug that pushed me here: [S3 If-Match Is Not a Version Check](/blog/s3-if-match-is-not-a-version-check).
+That's the design CambiumDB is moving to. The next post is about the bug that pushed me here.

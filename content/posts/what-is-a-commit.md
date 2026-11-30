@@ -2,6 +2,8 @@
 title: "What Is a Commit, Really?"
 description: "Every commit is one ordered decision record, and any store with a conditional write can hold it. A ground-up explanation, built from writers, crashes and disks."
 publishedAt: "2026-12-01"
+series: "Commit protocols"
+seriesPart: 1
 categories:
   - "Distributed Systems"
   - "Databases"
@@ -130,10 +132,8 @@ You've seen it everywhere:
 
 Any of these can play the authority. The store itself breaks the tie, so the writers don't have to agree on anything among themselves. That's the second half of the claim: **any store with a conditional write can hold it**.
 
-There's a catch, and it's what the rest of this series is about. Each conditional write is a round trip to the store. On S3, one name sustains roughly 15 of those per second. You can't put every user's write through that one at a time. Every real system on top of it batches: one owner collects writes and commits them as a group. That's where the [next post](/blog/commit-protocols-a-literature-tour) picks up.
+There's a catch, and it's what the rest of this series is about. Each conditional write is a round trip to the store. On S3, one name sustains roughly 15 of those per second. You can't put every user's write through that one at a time. Every real system on top of it batches: one owner collects writes and commits them as a group. That's where the next post picks up.
 
 ## So
 
 A commit isn't a protocol. It's one ordered, durable record of a decision, written by one authority. Two-phase commit, Paxos, Raft, and every table format on S3 are all different answers to the same two questions: who gets to write that record, and what happens when they disappear.
-
-Once I saw it that way, CambiumDB's bugs stopped looking like five problems. It was one problem: several layers each thought they were the authority.

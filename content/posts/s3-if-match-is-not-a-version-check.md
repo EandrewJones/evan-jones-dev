@@ -2,6 +2,8 @@
 title: "S3 If-Match Is Not a Version Check"
 description: "An S3 ETag identifies content, not a write. Why that let two CambiumDB writers both win the same commit, and how framing each write with a nonce fixed it."
 publishedAt: "2026-12-15"
+series: "Commit protocols"
+seriesPart: 3
 categories:
   - "Distributed Systems"
   - "CambiumDB"
@@ -31,13 +33,13 @@ For a normal (non-multipart) upload, an S3 ETag is an MD5 hash of the object's b
 
 ![The bug: an S3 ETag is a hash of the bytes, so If-Match compares content, not writes. Two writers saving identical bytes both pass, and both win.](/images/content/commit-08-etag-double-commit.svg)
 
-**Content ABA.** Content goes from X to Y and back to X. A writer holding X's old ETag passes `If-Match` against the *new* X, and overwrites two writes it never saw.
+**Content ABA.** Content goes from X to Y and back to X. A writer holding X's old ETag passes `If-Match` against the _new_ X, and overwrites two writes it never saw.
 
 Both break the second promise from part 1: a commit has one answer. Here, two writers each got a "yes" for the same slot.
 
 ## Finding it
 
-The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered *what* it ran against. LocalStack 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. CambiumDB's integration tests now run on SeaweedFS, which enforces them. CambiumDB also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
+The test that caught it was boring on purpose: two writers, same content, at the same time, then check that exactly one won. It also mattered _what_ it ran against. LocalStack 3.0 silently ignores conditional headers, so every conditional test passes against it no matter what. CambiumDB's integration tests now run on SeaweedFS, which enforces them. CambiumDB also refuses to start if a second create-only `PUT` to the same name doesn't fail. A backend that ignores preconditions would lose updates without saying a word, and I'd rather it didn't boot.
 
 ## The fix
 
@@ -47,13 +49,13 @@ If the ETag identifies bytes, make every write's bytes unique.
 
 Every object CambiumDB stores is now framed: 4 magic bytes, then a fresh 16-byte random nonce, then the content. That's a fixed 20-byte header, stripped on read. Callers never see it, and sizes they get back are content sizes. Framed objects carry a format marker in their S3 metadata. An object without it is treated as legacy and upgraded on its next write. An unknown format value fails closed, as an error, never as garbage.
 
-Now the same content written twice produces two different ETags, and `If-Match` fences the *write* again.
+Now the same content written twice produces two different ETags, and `If-Match` fences the _write_ again.
 
 This only works because nothing else reads the bucket. It's a database's on-disk format, not a public file share. If other tools read those objects directly, a 20-byte header would be a breaking change.
 
 ## What I didn't do
 
-The obvious alternative is a distributed lock: take a lock, `HEAD`, `PUT`, release. I rejected it, for the reason in part 2. A lock holder can pause past its lease, and the only thing that can stop a stale writer is a check the storage does. On S3, that check *is* the conditional write. So a lock would have needed the very fencing that was broken.
+The obvious alternative is a distributed lock: take a lock, `HEAD`, `PUT`, release. I rejected it, for the reason in part 2. A lock holder can pause past its lease, and the only thing that can stop a stale writer is a check the storage does. On S3, that check _is_ the conditional write. So a lock would have needed the very fencing that was broken.
 
 I did add an in-process lock per path. It's there only to save wasted round trips when two requests in the same process race. Correctness still comes from the conditional write.
 

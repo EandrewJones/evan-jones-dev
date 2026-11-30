@@ -18,7 +18,7 @@ _Part 5 of a series on commit, written while building [CambiumDB](https://github
 
 A small Rust harness (`aws-sdk-s3`, SDK retries off, so a throttled request shows up as an error instead of a slow success) ran against three backends:
 
-- **S3 Standard** and **S3 Express One Zone** in us-west-2, from a `c7i.large` EC2 instance in the same availability zone as both buckets.
+- **[S3 Standard](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)** and **[S3 Express One Zone](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-bucket-high-performance.html)** in us-west-2, from a `c7i.large` EC2 instance in the same availability zone as both buckets.
 - **[SeaweedFS](https://github.com/seaweedfs/seaweedfs) 4.55**, one node in Docker on my laptop.
 
 Read these with three caveats:
@@ -96,6 +96,24 @@ What the window buys is fewer requests:
 With no window, the owner commits as soon as the previous `PUT` returns, so the request rate is just one over the `PUT` latency: about 40 commits a second on Standard, 138 on Express. That's the ceiling for one owner's commit chain, and it's well above the "about 15 per second" I quoted in [part 1](/blog/what-is-a-commit). That figure came from a benchmark of compare-and-swap on one object, a different operation. Each segment carries many ops, so that ceiling is on commits, not on ops.
 
 A window of 10 ms costs 5 to 10 ms of median latency and cuts the requests by 2.5 times on Express and 8 times on SeaweedFS. On Standard it also fixed the tail. At 5,000 ops per second with no window, the p99 hit 232 ms, because ops queued behind the one in-flight `PUT`. With a 10 ms window it dropped to 70 ms, using fewer requests.
+
+### Picking a window
+
+The latency chart and the requests chart are one trade-off seen from two sides: a bigger window costs latency and saves requests. To pick a window, read them the way you'd read a scree plot in PCA. Look for the elbow, the point after which each extra unit of cost buys much less than the one before it.
+
+Putting the two together as a rate makes the elbow easier to see than the lines do. This is `PUT`s per second saved for each millisecond of median latency added, between neighbouring window sizes:
+
+| PUTs/s saved per ms of p50 added | W 0 → 10 | W 10 → 50 | W 50 → 100 |
+| -------------------------------- | -------- | --------- | ---------- |
+| S3 Standard                      | 2.0      | 0.7       | 0.2        |
+| S3 Express                       | 14.9     | 1.8       | 0.3        |
+| SeaweedFS (local)                | 69.6     | 2.4       | 0.3        |
+
+- **On Express and SeaweedFS the elbow is at about 10 ms.** The first 10 ms of window does most of the work. Past it, each extra millisecond saves roughly a tenth as many requests, and past 50 ms almost none.
+- **On Standard there's no sharp elbow.** A 22 ms `PUT` already batches about 25 ops on its own, so the window has less to add. The rate still falls by about three times at each step, and 10 ms is still worth it for the tail at high load.
+- **Where you sit relative to the elbow depends on what a request costs you.** If requests are cheap and latency matters, stay at or left of it. If you pay per request at high volume, moving right of it still saves something, just less for each millisecond.
+
+Two caveats. I measured only four window sizes, so the real elbow could sit anywhere between about 5 and 50 ms; a finer sweep would place it. And the requests chart uses a log scale, which flattens the first drop, so the table is a better guide than the slope of the lines.
 
 So the window is a latency budget, not a correctness setting: W = 10 ms gives about 17 ms p50 and 27 ms p99 on Express, and 44 and 83 ms on Standard.
 

@@ -30,7 +30,7 @@ export default function Posts({ posts }: Props) {
                     >
                         {post.image && (
                             <img
-                                className="not-prose float-left my-0 mb-2 mr-6 h-auto w-[150px] rounded border-2 border-ring/60"
+                                className="not-prose float-left my-0 mb-1 mr-4 h-auto w-20 rounded border-2 border-ring/60 sm:mb-2 sm:mr-6 sm:w-[150px]"
                                 src={post.image.src}
                                 width={post.image.width}
                                 height={post.image.height}
@@ -41,7 +41,11 @@ export default function Posts({ posts }: Props) {
                         <time className="block text-xs font-bold text-primary">
                             {calendarDate(post.publishedAt)}
                         </time>
-                        <strong className="mt-2 block font-serif text-xl">
+                        {/* Below sm the image shrinks so the title's long words
+                            fit beside it (hyphenating on the narrowest screens),
+                            and its bottom margin is small so lines that drop
+                            below it clear the float and run full width. */}
+                        <strong className="mt-2 block font-serif text-xl hyphens-auto">
                             {post.title}
                         </strong>
                         <p className="my-2 text-sm font-light">

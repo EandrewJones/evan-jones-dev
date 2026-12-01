@@ -110,7 +110,7 @@ export default function CategorySearchAndFilter({
     return (
         <div className="flex-col border bg-background/60 backdrop-blur-sm">
             <div className="grid gap-4 px-4 py-8 sm:px-6">
-                <h5
+                <h2
                     className={cn([
                         'leading-6',
                         'text-center text-muted-foreground',
@@ -118,7 +118,7 @@ export default function CategorySearchAndFilter({
                     ])}
                 >
                     Search & Filter
-                </h5>
+                </h2>
                 {search}
                 <Separator className="mx-auto my-2 w-3/4" />
                 <ul className="m-0 flex list-none flex-wrap gap-1 p-0">

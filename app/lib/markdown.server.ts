@@ -50,14 +50,20 @@ const collectText =
         sink.text = tree.children.map(node => mdastToString(node)).join('\n\n')
     }
 
-// Post pages render their own <h1> title, so body headings shift down one
-// level (h1 -> h2, ...) to keep a single h1 per page and a visible size
-// hierarchy under the title.
-const demoteHeadings: Plugin<[], HastRoot> = () => tree => {
+// Pages and posts sit under a page <h1>, so body headings shift until the
+// highest one is an h2, whatever level the markdown starts at (`#`, `##` or
+// `###`). That keeps one h1 per page and no skipped levels under it.
+const normalizeHeadings: Plugin<[], HastRoot> = () => tree => {
+    let top = 6
     visit(tree, 'element', node => {
-        const match = /^h([1-5])$/.exec(node.tagName)
+        const match = /^h([1-6])$/.exec(node.tagName)
+        if (match) top = Math.min(top, Number(match[1]))
+    })
+    const shift = 2 - top
+    visit(tree, 'element', node => {
+        const match = /^h([1-6])$/.exec(node.tagName)
         if (match) {
-            node.tagName = `h${Number(match[1]) + 1}`
+            node.tagName = `h${Math.min(6, Number(match[1]) + shift)}`
         }
     })
 }
@@ -81,8 +87,8 @@ const collectToc =
     }
 
 export type RenderMarkdownOptions = {
-    /** Shift headings down one level (h1 -> h2, ...); used for post bodies. */
-    demoteHeadings?: boolean
+    /** Shift headings so the highest is h2; used for page and post bodies. */
+    normalizeHeadings?: boolean
 }
 
 export async function renderMarkdown(
@@ -108,7 +114,7 @@ export async function renderMarkdown(
             lazy: true,
             fallbackLanguage: 'text',
         })
-        .use(options.demoteHeadings ? [demoteHeadings] : [])
+        .use(options.normalizeHeadings ? [normalizeHeadings] : [])
         .use(rehypeSlug)
         .use(collectToc(toc))
         .use(rehypeAutolinkHeadings, {

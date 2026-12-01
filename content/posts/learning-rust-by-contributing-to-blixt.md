@@ -16,9 +16,9 @@ Between 2024 and 2025 I made four contributions to [Blixt](https://github.com/ku
 
 ## What Blixt was
 
-Blixt was a layer 4 load balancer for Kubernetes. Its control plane used [Gateway API](https://gateway-api.sigs.k8s.io), the newer Kubernetes API for routing traffic into a cluster, through the [kube-rs](https://kube.rs) libraries. Its data plane used eBPF, through [Aya](https://aya-rs.dev), so packets were steered in the kernel. "Blixt" is Swedish for lightning.
+Blixt was a layer 4 load balancer for Kubernetes. Its control plane used [Gateway API](https://gateway-api.sigs.k8s.io), the newer Kubernetes API for routing traffic into a cluster, through the [kube-rs](https://kube.rs) libraries. Its data plane used [eBPF](https://ebpf.io/what-is-ebpf/), through [Aya](https://aya-rs.dev), so packets were steered in the kernel. "Blixt" is Swedish for lightning.
 
-It started in Kubernetes SIG Network in 2022, when eBPF was the hot thing in Kubernetes networking and people wanted to try it. The README was clear about what it was: an experiment that "intentionally does not have end-users" and "a safe place to learn, break stuff and have fun." The goals while I was there were to support Gateway, GatewayClass, TCPRoute and UDPRoute, and the control plane was being rewritten from Go to Rust.
+It started in [Kubernetes SIG Network](https://github.com/kubernetes/community/tree/master/sig-network) in 2022, when eBPF was the hot thing in Kubernetes networking and people wanted to try it. The README was clear about what it was: an experiment that "intentionally does not have end-users" and "a safe place to learn, break stuff and have fun." The goals while I was there were to support Gateway, GatewayClass, TCPRoute and UDPRoute, and the control plane was being rewritten from Go to Rust.
 
 It was archived in 2025. The archive note calls it "the first official Kubernetes project in Rust," and says its goals "never really stuck."
 
@@ -34,7 +34,7 @@ A sandbox with no users suited all of that. Nobody's production depended on it, 
 
 Not much, honestly, but there was a lot of learning happening behind the code. Four PRs over about a year:
 
-1. **[#217](https://github.com/kubernetes-retired/blixt/pull/217), March 2024: `cargo fmt` and clippy in CI.** I borrowed the workflow from bpfman. Clippy had complaints about the eBPF code, and I followed its suggestions verbatim, then asked the reviewers to check I hadn't done something dumb. I also learned we shouldn't rebuild the protobuf bindings on every build.
+1. **[#217](https://github.com/kubernetes-retired/blixt/pull/217), March 2024: `cargo fmt` and clippy in CI.** I borrowed the workflow from [bpfman](https://bpfman.io). Clippy had complaints about the eBPF code, and I followed its suggestions verbatim, then asked the reviewers to check I hadn't done something dumb. I also learned we shouldn't rebuild the protobuf bindings on every build.
 2. **[#227](https://github.com/kubernetes-retired/blixt/pull/227), April to May 2024: one Cargo workspace.** Every crate moved into a single workspace except the eBPF one. That crate is `no_std` and defines its own panic handler, and inside a workspace that collides with the standard library's: `error[E0152]: found duplicate lang item panic_impl`. There was also a short debate about `Dockerfile.x` versus `Containerfile.x`. Containerfile won ("I love being vendor agnostic").
 3. **[#280](https://github.com/kubernetes-retired/blixt/pull/280), September to December 2024: mTLS for the data plane's gRPC API.** My main contribution: 12 commits, 23 reviews and three months.
 4. **[#360](https://github.com/kubernetes-retired/blixt/pull/360), February 2025: the GatewayClass controller in Rust.** It went stale, and a maintainer rebased and merged it in June 2025, not long before the archive.
@@ -89,7 +89,7 @@ pub struct MutualTLSConfig {
 }
 ```
 
-With `Option<TLSConfig>` standing for "no TLS," the type has exactly three shapes. clap parses the command line straight into it, `validate()` disappeared, and the code that uses the config is a `match`. I knew the phrase "make invalid states unrepresentable" before this PR. This is where I understood it.
+With `Option<TLSConfig>` standing for "no TLS," the type has exactly three shapes. [clap](https://docs.rs/clap) parses the command line straight into it, `validate()` disappeared, and the code that uses the config is a `match`. I knew the phrase "make invalid states unrepresentable" before this PR. This is where I understood it.
 
 It's also John Ousterhout's "define errors out of existence," from *[A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php)*. My `validate()` was error handling for a mistake the design invited. Every caller had to remember to call it, and every new field meant another rule in it. The enum doesn't handle the error better. It makes the error impossible to write, so there's nothing to handle. I'll take a compiler that refuses bad input over a runtime check I have to remember every time.
 
@@ -131,7 +131,11 @@ pub fn set_condition<T: HasConditions>(obj: &mut T, new_cond: metav1::Condition)
 
 The interesting part is that `Gateway` and `GatewayClass` aren't Blixt's types. They come from the `gateway_api` crate. Rust let me implement my trait for someone else's types, which is one of Rust's many unique and endearing traits (no pun intended).
 
-I think interfaces are the most foundational thing in software design. Ousterhout's best modules are deep: a simple interface over a lot of functionality. You can only build those if the language lets you say what the interface is, separately from any one type that implements it. Traits do exactly that, which is why I think they're one of the best parts of Rust. That's a post of its own. The [appendix](#appendix-adding-behavior-to-a-type-you-dont-own) compares how other languages handle adding behavior to a type you don't own.
+I think interfaces are the most foundational thing in software. The ability to build and maintain robust software systems rides or dies with your interfaces, whether they're the APIs between your services, the module interfaces inside your services, or even class and function interfaces. Each one either amplifies or hides complexity; makes changing and testing the code either harder and riskier or easier and safer.
+
+In fact, one of the things I've enjoyed most about working with AI is that because it cuts down implementation time so much, I can spend a lot more time getting my interfaces right, which improves the implementation as a byproduct of having cleanly defined I/O, roles and responsibilities. What I love about Rust is that it elevates interfaces to first-class citizens with traits. Diving into traits and why I love them is a post for another day. I digress.
+
+The [appendix](#appendix-adding-behavior-to-a-type-you-dont-own) compares how other languages handle adding behavior to a type you don't own.
 
 ### Testing without mocks
 
@@ -155,7 +159,7 @@ async fn test_tls_missing_key() -> Result<()> {
 }
 ```
 
-`rcgen` generates the certificate and `tempfile` gives a directory that cleans itself up. The test exercises the real function against a real filesystem, and the production code didn't change shape to make it testable.
+[`rcgen`](https://docs.rs/rcgen) generates the certificate and [`tempfile`](https://docs.rs/tempfile) gives a directory that cleans itself up. The test exercises the real function against a real filesystem, and the production code didn't change shape to make it testable.
 
 ## Sharp edges
 
@@ -235,7 +239,7 @@ pub fn setup_tls(builder: Server, tls_config: &Option<TLSConfig>) -> Result<Serv
 }
 ```
 
-That's a sketch, not compiled against the tonic and clap versions Blixt used.
+That's a sketch, not compiled against the [tonic](https://github.com/hyperium/tonic) and clap versions Blixt used.
 
 The duplication is the small problem. The bigger one is that "mTLS is TLS plus a client CA" was a fact about the design that lived nowhere in the code. Two near-identical branches were the symptom. Ousterhout would call it a red flag for repetition. I'd call it a type that didn't say what it meant.
 

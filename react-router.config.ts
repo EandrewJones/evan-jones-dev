@@ -31,6 +31,26 @@ function checkSitemap(client: string) {
     }
 }
 
+// Cloudflare Pages serves every page at a trailing slash (/blog/), so a page
+// loaded directly keeps that URL in history. When React Router navigates back
+// to it, it fetches /blog/_.data, not the /blog.data that prerendering wrote,
+// and the 404 replaces the page. Both URLs match the same routes, so each page
+// gets a copy of its data at the trailing-slash path too.
+function copyDataForTrailingSlash(client: string) {
+    for (const file of fs.readdirSync(client, {
+        recursive: true,
+        encoding: 'utf8',
+    })) {
+        if (!file.endsWith('.data') || path.basename(file) === '_.data') {
+            continue
+        }
+        const dir = path.join(client, file.replace(/\.data$/, ''))
+        if (fs.existsSync(path.join(dir, 'index.html'))) {
+            fs.copyFileSync(path.join(client, file), path.join(dir, '_.data'))
+        }
+    }
+}
+
 export default {
     // Fully static: loaders run at build time and every route is emitted as
     // HTML + a .data file under build/client.
@@ -61,6 +81,7 @@ export default {
         ]) {
             fs.rmSync(path.join(client, `${file}.data`), { force: true })
         }
+        copyDataForTrailingSlash(client)
         checkSitemap(client)
     },
 } satisfies Config

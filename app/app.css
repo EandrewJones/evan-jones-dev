@@ -266,7 +266,7 @@
         0 0 42px color-mix(in oklch, var(--neon-2) 45%, transparent);
     animation: power-on 1.4s steps(1, end) 0.25s both;
 }
-/* a sign flickering on, once */
+/* a sign flickering on: at load, and again when the window or tab regains focus (Logo.tsx) */
 @keyframes power-on {
     0% {
         opacity: 0.12;

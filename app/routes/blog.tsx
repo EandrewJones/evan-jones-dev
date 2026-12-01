@@ -23,7 +23,7 @@ export const meta: Route.MetaFunction = ({ loaderData }) => [
     {
         name: 'keywords',
         content:
-            'software engineering, distributed systems, databases, object storage, DevSecOps, machine learning, LLMs, programming, professional development, public sector',
+            'software engineering, distributed systems, databases, object storage, AI agents, agent memory security, DevSecOps, machine learning, LLMs, programming, professional development, public sector',
     },
 ]
 

@@ -2,6 +2,7 @@
 title: "Measuring a Log on Object Storage"
 description: "Latency, contention, group commit and cold start for CambiumDB's log design, measured on S3 Standard, S3 Express One Zone and a local SeaweedFS."
 publishedAt: "2026-11-30"
+image: "/images/content/measuring-a-log-on-object-storage-cover.png"
 series: "Commit protocols"
 seriesPart: 5
 categories:

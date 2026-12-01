@@ -2,7 +2,7 @@ import { RiEditLine, RiTimerLine } from '@remixicon/react'
 import Markdown from '~/components/Markdown'
 import PostFooter from '~/components/PostFooter'
 import type { Post as PostType } from '~/lib/types'
-import { calendarDate } from '~/lib/utils'
+import { calendarDate, cn } from '~/lib/utils'
 
 export default function Post({ post }: { post: PostType }) {
     return (
@@ -26,7 +26,14 @@ export default function Post({ post }: { post: PostType }) {
             </div>
             {post.image && (
                 <img
-                    className="not-prose m-0 mb-8 block h-auto w-full max-w-[80ch] rounded-lg"
+                    className={cn(
+                        'not-prose m-0 rounded-lg',
+                        // Wide covers span the text column; squarer images
+                        // float at a fixed height and the text wraps them.
+                        post.image.width / post.image.height >= 1.5
+                            ? 'mb-8 block h-auto w-full max-w-[80ch]'
+                            : 'float-left mr-4 mb-2 h-48 w-auto sm:h-64'
+                    )}
                     src={post.image.src}
                     width={post.image.width}
                     height={post.image.height}

@@ -26,14 +26,13 @@ export default function Post({ post }: { post: PostType }) {
             </div>
             {post.image && (
                 <img
-                    className="not-prose float-left m-0 mr-4 aspect-square w-1/3 rounded-lg object-cover"
+                    className="not-prose m-0 mb-8 block h-auto w-full max-w-[80ch] rounded-lg"
                     src={post.image.src}
-                    width={300}
-                    height={300}
+                    width={post.image.width}
+                    height={post.image.height}
                     alt={post.title}
                 />
             )}
-            {/* mt-0 on the first block keeps it flush with the floated image */}
             <Markdown html={post.html} className="[&>:first-child]:mt-0" />
             <PostFooter post={post} />
         </>

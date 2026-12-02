@@ -65,3 +65,22 @@ test('headings after a widget keep ids and TOC entries', async () => {
     expect(r.toc).toEqual([{ id: 'later', depth: 2, text: 'Later' }])
     expect((r.segments[1] as { html: string }).html).toContain('id="later"')
 })
+
+test.each([
+    '- ::widget{name="slot-rule"}',
+    '> ::widget{name="slot-rule"}',
+    '- item\n\n  ::widget{name="slot-rule"}',
+])('a widget inside another block fails loudly: %s', async md => {
+    await expect(renderMarkdown(md)).rejects.toThrow(
+        /widget must be a top-level block/
+    )
+})
+
+test.each([
+    '::widget{name="slot-rule"',
+    ':widget{name="slot-rule"}',
+    ':::widget{name="slot-rule"}\n:::',
+    'Text ::widget{name="slot-rule"}',
+])('a malformed widget directive fails loudly: %s', async md => {
+    await expect(renderMarkdown(md)).rejects.toThrow(/malformed widget/)
+})

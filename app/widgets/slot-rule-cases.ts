@@ -79,7 +79,7 @@ export const SLOT_CASES: readonly SlotCase[] = [
         verdict: 'retry the GET',
         tone: 'retry',
         explanation:
-            "Still unknown. Retry the read after a backoff. Slot s + 1 is never written until s is settled; ops past their 30 s deadline are acked Unknown meanwhile, and outcome(op_id) reports the truth once it's known.",
+            "Still unknown. A transient failure is retried after a backoff (a permanent storage error closes the owner instead). Slot s + 1 is never written until s is settled; ops past their 30 s deadline are acked Unknown meanwhile, and outcome(op_id) reports the truth once it's known.",
     },
 ]
 

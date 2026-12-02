@@ -63,7 +63,17 @@ const widgetDirectives =
             ) {
                 return
             }
+            if (node.name === 'widget' && node.type !== 'leafDirective') {
+                throw new Error(
+                    `malformed widget directive: ${source.slice(node.position?.start.offset, node.position?.end.offset)}`
+                )
+            }
             if (node.type === 'leafDirective' && node.name === 'widget') {
+                if (parent?.type !== 'root') {
+                    throw new Error(
+                        'widget must be a top-level block, not inside a list or quote'
+                    )
+                }
                 const { name, ...props } = node.attributes ?? {}
                 if (!name) throw new Error('widget needs a name')
                 if (!isWidgetName(name)) {
@@ -93,6 +103,16 @@ const widgetDirectives =
                     ? text
                     : { type: 'paragraph', children: [text] }
             return SKIP
+        })
+        // A widget directive that didn't parse (a missing brace, text before
+        // it on the line) is left as prose; fail rather than publish it.
+        visit(tree, 'text', node => {
+            const bad = /::widget\b|:widget\{/.exec(node.value)
+            if (bad) {
+                throw new Error(
+                    `malformed widget directive: ${node.value.slice(bad.index, bad.index + 60)}`
+                )
+            }
         })
     }
 

@@ -25,3 +25,7 @@ test('unknown initial falls back to ours', () => {
     expect(slotCase('bogus').key).toBe('ours')
     expect(slotCase(undefined).key).toBe('ours')
 })
+
+test('a failed GET is retried only when transient', () => {
+    expect(slotCase('fail').explanation).toMatch(/permanent/i)
+})

@@ -53,22 +53,39 @@ export default function SlotRule({ props }: WidgetProps) {
                     </button>
                 ))}
             </div>
-            <div
-                aria-live="polite"
-                className="flex flex-col items-start gap-3 sm:flex-row"
-            >
-                <span
-                    className={cn(
-                        'shrink-0 border px-2.5 py-1 text-xs whitespace-nowrap',
-                        TONES[current.tone]
-                    )}
-                >
-                    {current.verdict}
-                </span>
-                <p className="m-0 text-sm leading-relaxed">
-                    {current.explanation}
-                </p>
+            {/* Every case's verdict sits in one grid cell, all but the
+                current one invisible, so the box is as tall as the longest
+                and nothing below it moves when the case changes. */}
+            <div className="grid">
+                {SLOT_CASES.map(c => (
+                    <Verdict key={c.key} slot={c} hidden />
+                ))}
+                <div aria-live="polite" className="col-start-1 row-start-1">
+                    <Verdict slot={current} />
+                </div>
             </div>
         </WidgetFrame>
+    )
+}
+
+function Verdict({ slot, hidden }: { slot: SlotCase; hidden?: boolean }) {
+    return (
+        <div
+            aria-hidden={hidden || undefined}
+            className={cn(
+                'flex flex-col items-start gap-3 col-start-1 row-start-1 sm:flex-row',
+                hidden && 'invisible'
+            )}
+        >
+            <span
+                className={cn(
+                    'shrink-0 border px-2.5 py-1 text-xs whitespace-nowrap',
+                    TONES[slot.tone]
+                )}
+            >
+                {slot.verdict}
+            </span>
+            <p className="m-0 text-sm leading-relaxed">{slot.explanation}</p>
+        </div>
     )
 }

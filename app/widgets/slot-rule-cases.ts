@@ -1,9 +1,10 @@
 // The slot rule's seven cases, as the picker shows them. Started from the
 // "Log engine, slice 1" walkthrough (chapter 9) and checked against the table
 // at the top of crates/core/src/owner/resolve.rs and classify_slot /
-// on_slot_read / take_read in cambiumdb at commit 147332f. Where the two
-// disagreed, the code won: "same" is decided by the writer token, not a batch
-// nonce, and "ours" also covers the fence, which has no batch to ack.
+// on_slot_read / take_read in cambiumdb at commit bad5020 (main, after the
+// slice-1 hardening). Where the two disagreed, the code won: "same" is
+// decided by the writer token, not a batch nonce, and "ours" also covers the
+// fence, which has no batch to ack.
 
 export type SlotCaseKey =
     | 'ours'

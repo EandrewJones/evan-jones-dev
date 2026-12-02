@@ -17,9 +17,10 @@ export const WIDGETS: Record<
 }
 
 /**
- * Height each widget reserves, so the loading fallback (client-side
- * navigation, before the chunk arrives) is the size of the widget.
+ * Height each widget reserves, as Tailwind `min-h-*` classes (they may differ
+ * by breakpoint), so the loading fallback (client-side navigation, before
+ * the chunk arrives) is the size of the widget. Measure at 375px and 1280px.
  */
 export const WIDGET_MIN_HEIGHTS: Record<WidgetName, string> = {
-    'slot-rule': '24rem',
+    'slot-rule': 'min-h-[33rem] sm:min-h-[22rem]',
 }

@@ -160,14 +160,19 @@ export async function getPost(slug: string): Promise<Post | null> {
                 p.series?.name === summary.series!.name &&
                 p.series.part === summary.series!.part + 1
         )
-    const { html, text, toc, wordCount } = await renderMarkdown(entry.body, {
-        normalizeHeadings: true,
+    const { segments, text, toc, wordCount } = await renderMarkdown(
+        entry.body,
+        { normalizeHeadings: true }
+    ).catch(error => {
+        throw new Error(`content/${entry.file}: ${error.message}`, {
+            cause: error,
+        })
     })
     return {
         ...summary,
         next,
         related: related.filter(p => p.slug !== next?.slug),
-        html,
+        segments,
         excerpt: excerpt(text),
         toc,
         wordCount,

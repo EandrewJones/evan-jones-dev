@@ -43,7 +43,7 @@ export type PostSummary = SearchableDocument & {
 }
 
 export type Post = Omit<PostSummary, 'related'> & {
-    html: string
+    segments: MarkdownSegment[]
     /** Plain-text opening of the body; the meta description fallback. */
     excerpt: string
     toc: TocEntry[]

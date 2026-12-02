@@ -40,7 +40,11 @@ export default function Post({ post }: { post: PostType }) {
                     alt={post.title}
                 />
             )}
-            <Markdown html={post.html} className="[&>:first-child]:mt-0" />
+            <Markdown
+                segments={post.segments}
+                // The first block may sit inside an HTML segment's wrapper.
+                className="[&>:first-child]:mt-0 [&>.contents:first-child>:first-child]:mt-0"
+            />
             <PostFooter post={post} />
         </>
     )

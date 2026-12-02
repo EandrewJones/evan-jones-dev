@@ -1,20 +1,25 @@
 import rehypeShiki from '@shikijs/rehype'
-import type { Element, Root as HastRoot } from 'hast'
+import type { Element, ElementContent, Root as HastRoot } from 'hast'
+import { toHtml } from 'hast-util-to-html'
 import { toString as hastToString } from 'hast-util-to-string'
 import type { Root as MdastRoot } from 'mdast'
 import { toString as mdastToString } from 'mdast-util-to-string'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
-import rehypeStringify from 'rehype-stringify'
+import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { type Plugin, unified } from 'unified'
-import { visit } from 'unist-util-visit'
-import type { TocEntry } from '~/lib/types'
+import { SKIP, visit } from 'unist-util-visit'
+import type { MarkdownSegment, TocEntry } from '~/lib/types'
+import { isWidgetName, WIDGET_CAPTIONS } from '~/widgets/names'
 
 export type RenderedMarkdown = {
+    /** The whole body; each widget becomes a one-line text fallback. */
     html: string
+    /** The body split around widgets, for `Markdown` to render. */
+    segments: MarkdownSegment[]
     text: string
     toc: TocEntry[]
     wordCount: number
@@ -42,12 +47,64 @@ const linkIcon: Element = {
     ],
 }
 
+// `::widget{name="..."}` on a line of its own embeds an interactive widget.
+// It becomes a marker <div> that renderMarkdown splits the body at. Every
+// other directive (`:time`, `::note`, `:::aside`) goes back to the exact
+// source text, so prose with colons renders as it did before directives.
+const widgetDirectives =
+    (source: string): Plugin<[], MdastRoot> =>
+    () =>
+    tree => {
+        visit(tree, (node, index, parent) => {
+            if (
+                node.type !== 'textDirective' &&
+                node.type !== 'leafDirective' &&
+                node.type !== 'containerDirective'
+            ) {
+                return
+            }
+            if (node.type === 'leafDirective' && node.name === 'widget') {
+                const { name, ...props } = node.attributes ?? {}
+                if (!name) throw new Error('widget needs a name')
+                if (!isWidgetName(name)) {
+                    throw new Error(`unknown widget "${name}"`)
+                }
+                node.children = []
+                node.data = {
+                    hName: 'div',
+                    hProperties: {
+                        dataWidget: name,
+                        dataWidgetProps: JSON.stringify(props),
+                    },
+                }
+                return SKIP
+            }
+            const start = node.position?.start.offset
+            const end = node.position?.end.offset
+            if (!parent || index === undefined || start === undefined) {
+                throw new Error(`directive "${node.name}" has no position`)
+            }
+            const text = {
+                type: 'text' as const,
+                value: source.slice(start, end),
+            }
+            parent.children[index] =
+                node.type === 'textDirective'
+                    ? text
+                    : { type: 'paragraph', children: [text] }
+            return SKIP
+        })
+    }
+
 const collectText =
     (sink: { text: string }): Plugin<[], MdastRoot> =>
     () =>
     tree => {
         // Join blocks with blank lines so paragraphs don't run together
-        sink.text = tree.children.map(node => mdastToString(node)).join('\n\n')
+        sink.text = tree.children
+            .filter(node => node.type !== 'leafDirective')
+            .map(node => mdastToString(node))
+            .join('\n\n')
     }
 
 // Pages and posts sit under a page <h1>, so body headings shift until the
@@ -98,9 +155,11 @@ export async function renderMarkdown(
     const toc: TocEntry[] = []
     const sink = { text: '' }
 
-    const file = await unified()
+    const processor = unified()
         .use(remarkParse)
         .use(remarkGfm)
+        .use(remarkDirective)
+        .use(widgetDirectives(markdown))
         .use(collectText(sink))
         .use(remarkRehype)
         // Single dark theme, matching the site; app.css lifts the stock
@@ -125,14 +184,64 @@ export async function renderMarkdown(
             },
             content: linkIcon,
         })
-        .use(rehypeStringify)
-        .process(markdown)
+    const tree = (await processor.run(processor.parse(markdown))) as HastRoot
+    const { segments, html } = splitAtWidgets(tree)
 
     const text = sink.text
     return {
-        html: String(file),
+        html,
+        segments,
         text,
         toc,
         wordCount: text.split(/\s+/).filter(Boolean).length,
     }
+}
+
+function widgetOf(node: HastRoot['children'][number]) {
+    if (node.type !== 'element') return undefined
+    const name = node.properties.dataWidget
+    if (typeof name !== 'string' || !isWidgetName(name)) return undefined
+    const props = JSON.parse(String(node.properties.dataWidgetProps ?? '{}'))
+    return { type: 'widget' as const, name, props }
+}
+
+// Splits the body into runs of HTML between widget markers. `html` joins the
+// runs with a caption standing in for each widget (RSS, llms.txt, excerpts).
+function splitAtWidgets(tree: HastRoot) {
+    const segments: MarkdownSegment[] = []
+    let html = ''
+    let run: HastRoot['children'] = []
+    const flush = () => {
+        const chunk = toHtml({ type: 'root', children: run })
+        html += chunk
+        if (chunk.trim()) segments.push({ type: 'html', html: chunk })
+        run = []
+    }
+    for (const node of tree.children) {
+        const widget = widgetOf(node)
+        if (!widget) {
+            run.push(node)
+            continue
+        }
+        flush()
+        segments.push(widget)
+        const fallback: ElementContent = {
+            type: 'element',
+            tagName: 'p',
+            properties: { className: ['widget-fallback'] },
+            children: [
+                {
+                    type: 'element',
+                    tagName: 'em',
+                    properties: {},
+                    children: [
+                        { type: 'text', value: WIDGET_CAPTIONS[widget.name] },
+                    ],
+                },
+            ],
+        }
+        html += toHtml(fallback)
+    }
+    flush()
+    return { segments, html }
 }

@@ -8,7 +8,7 @@ Personal site for evanjones.dev: a single project at the repo root (it used to l
 
 Toolchain: Node ≥ 22.22 (`.nvmrc` at the repo root — run `nvm use`) and **pnpm** (`pnpm-lock.yaml`; `packageManager` pinned in `package.json`).
 
-There are no tests and no CI config in this repo.
+Unit tests use Vitest (`app/**/*.test.{ts,tsx}`, Node environment, `vitest.config.ts`). There is no CI config in this repo.
 
 ## Commands
 
@@ -20,6 +20,7 @@ pnpm preview      # sirv build/client --single 404.html → http://localhost:300
 pnpm typecheck    # react-router typegen && tsrs (Rust port of the TypeScript 7 compiler)
 pnpm lint         # oxlint (.oxlintrc.json)
 pnpm format       # oxfmt app content (pnpm format:check to verify)
+pnpm test         # vitest run
 ```
 
 No env vars are required. Hydration bugs only reproduce against `pnpm build && pnpm preview`, never `pnpm dev`, because in SPA mode the dev server renders purely on the client.
@@ -41,7 +42,15 @@ Prerendering visits `/about/` (trailing slash, mirroring `about/index.html`) whi
 
 Frontmatter is parsed with `gray-matter`; date-like values may arrive as `Date` objects if unquoted, which `optionalString` normalizes. `image`/`manuscript`/`slides` are absolute paths into `public/` (`/images/content/...`, `/files/...`); image dimensions are read from PNG/JPEG/GIF headers by `app/lib/image-size.server.ts` (other formats throw).
 
-`renderMarkdown()` is one unified pipeline: remark-parse → remark-gfm → remark-rehype → rehype-slug → (collect TOC) → rehype-autolink-headings (appends `a.heading-anchor` with an inline link icon) → Shiki (`tokyo-night`; app.css lifts its comment colour to a readable contrast) → rehype-stringify. It returns `{ html, text, toc, wordCount }`. Heading ids are GitHub-style slugs of the heading text, so `TableOfContentsInset` links (`#<id>`) and heading anchors always agree. `components/Markdown.tsx` renders the HTML via `dangerouslySetInnerHTML` and adds a delegated click handler on `a.heading-anchor` that copies the URL and shows a Sonner toast (or asks the reader to copy it when the clipboard refuses). Heading anchor styling lives at the bottom of `app/app.css`.
+`renderMarkdown()` is one unified pipeline: remark-parse → remark-gfm → remark-directive (widgets, below) → remark-rehype → rehype-slug → (collect TOC) → rehype-autolink-headings (appends `a.heading-anchor` with an inline link icon) → Shiki (`tokyo-night`; app.css lifts its comment colour to a readable contrast), then the hast tree is split at widgets and stringified with `hast-util-to-html`. It returns `{ html, segments, text, toc, wordCount }`. Heading ids are GitHub-style slugs of the heading text, so `TableOfContentsInset` links (`#<id>`) and heading anchors always agree. `components/Markdown.tsx` renders the HTML via `dangerouslySetInnerHTML` and adds a delegated click handler on `a.heading-anchor` that copies the URL and shows a Sonner toast (or asks the reader to copy it when the clipboard refuses). Heading anchor styling lives at the bottom of `app/app.css`.
+
+### Post widgets (`app/widgets/`)
+
+A post embeds an interactive React widget with a leaf directive on its own line: `::widget{name="slot-rule"}`; other attributes become string props (`initial="none"`). Every other directive (`:time`, `::note`, `:::aside`) is put back as its exact source text, so prose with colons renders as before. An unknown or missing name fails the build, naming the post's file. `renderMarkdown` returns `segments` (HTML runs and widget references) for `Markdown`, and `html` with each widget replaced by its caption, for consumers that can't run widgets (pages, research, open source). Posts carry `segments`; `Markdown` renders HTML runs in `display: contents` wrappers (one prose flow; the heading-anchor handler still covers them) and each widget as a `React.lazy` component from `registry.ts` inside `Suspense`, with a `WidgetFrame` of the widget's reserved height as the fallback.
+
+To add a widget: its name and caption in `names.ts` (no React imports; the server pipeline reads it), a lazy entry and `min-h-*` classes in `registry.ts` (measure the widget at 375px and 1280px wide; the fallback uses them, so client-side navigation doesn't shift), and a component that renders inside `WidgetFrame`. Its first render must be deterministic (the prerender rule above): initial state comes from props only. Copy that describes CambiumDB names the cambiumdb commit it was checked against.
+
+Widgets are inline in the prerendered HTML because `app/entry.server.tsx` (build time only) waits for all content and sets `progressiveChunkSize: Infinity`; React's default would stream the fallback and swap the content in by script, and `buildEnd` fails the build if any page has such an outlined boundary. On hydration React keeps the server HTML until the widget's chunk loads.
 
 ### Routes
 

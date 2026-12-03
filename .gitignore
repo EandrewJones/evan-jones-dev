@@ -5,3 +5,7 @@ node_modules/
 # React Router
 /.react-router/
 /build/
+
+# Planning docs (private; kept on disk, never committed)
+/docs/superpowers/
+/.superpowers/

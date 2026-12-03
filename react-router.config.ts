@@ -9,6 +9,26 @@ const postSlugs = fs
 
 // sitemap.xml (app/lib/crawl-files.server.ts) builds its own page list; fail
 // the build if it ever drifts from the HTML pages actually prerendered.
+// A Suspense boundary that React streamed out of place (a fallback in the
+// page, the content in a hidden block swapped in by script) leaves post
+// widgets blank without JavaScript. app/entry.server.tsx prevents it; this
+// catches a regression, e.g. after a React upgrade.
+function checkNoOutlinedBoundaries(client: string) {
+    const outlined = fs
+        .readdirSync(client, { recursive: true, encoding: 'utf8' })
+        .filter(file => file.endsWith('.html'))
+        .filter(file =>
+            fs
+                .readFileSync(path.join(client, file), 'utf8')
+                .includes('<!--$?-->')
+        )
+    if (outlined.length > 0) {
+        throw new Error(
+            `Suspense content streamed out of place (see app/entry.server.tsx): ${outlined.join(', ')}`
+        )
+    }
+}
+
 function checkSitemap(client: string) {
     const prerendered = fs
         .readdirSync(client, { recursive: true, encoding: 'utf8' })
@@ -83,5 +103,6 @@ export default {
         }
         copyDataForTrailingSlash(client)
         checkSitemap(client)
+        checkNoOutlinedBoundaries(client)
     },
 } satisfies Config

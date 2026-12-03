@@ -1,3 +1,5 @@
+import type { WidgetName } from '~/widgets/names'
+
 export type SearchableDocument = {
     title: string
     description: string
@@ -15,6 +17,11 @@ export type TocEntry = {
     depth: number
     text: string
 }
+
+/** A post body split around its widgets (see renderMarkdown). */
+export type MarkdownSegment =
+    | { type: 'html'; html: string }
+    | { type: 'widget'; name: WidgetName; props: Record<string, string> }
 
 export type Page = {
     html: string
@@ -36,7 +43,7 @@ export type PostSummary = SearchableDocument & {
 }
 
 export type Post = Omit<PostSummary, 'related'> & {
-    html: string
+    segments: MarkdownSegment[]
     /** Plain-text opening of the body; the meta description fallback. */
     excerpt: string
     toc: TocEntry[]

@@ -1,0 +1,102 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { createPlayer, TICK_MS } from '~/widgets/sim/player'
+import type { Scenario } from '~/widgets/sim/scenario'
+import { nodeSim } from '~/widgets/sim/test-engine'
+import { lastEvents } from '~/widgets/sim/views/EventFeed'
+
+const seed7: Scenario = {
+    sim: '0.1',
+    schema: 1,
+    run: { seed: 7 },
+    overrides: [],
+}
+const load = () => Promise.resolve(nodeSim())
+
+beforeEach(() => {
+    vi.useFakeTimers()
+})
+afterEach(() => {
+    vi.useRealTimers()
+})
+
+test('starts idle, loads on start', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    expect(p.state().status).toBe('idle')
+    await p.start()
+    expect(p.state().status).toBe('ready')
+    expect(p.state().runner?.n).toBe(0)
+    p.dispose()
+})
+
+test('a failed load shows an error and keeps the static state', async () => {
+    const p = createPlayer(
+        () => Promise.reject(new Error('offline')),
+        seed7,
+        () => {}
+    )
+    await p.start()
+    expect(p.state().status).toBe('error')
+    expect(p.state().error).toMatch(/offline|could not load/)
+    p.dispose()
+})
+
+test('play advances speed steps per tick and stops at the end', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    p.setSpeed(4)
+    p.play()
+    vi.advanceTimersByTime(TICK_MS)
+    expect(p.state().runner!.n).toBe(4)
+    vi.advanceTimersByTime(TICK_MS * 2)
+    expect(p.state().runner!.n).toBe(12)
+    p.setSpeed(16)
+    vi.advanceTimersByTime(TICK_MS * 40)
+    expect(p.state().runner!.finished).toBe(true)
+    expect(p.state().playing).toBe(false)
+    p.dispose()
+})
+
+test('step and back', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    p.step()
+    p.step()
+    p.step()
+    expect(p.state().runner!.n).toBe(3)
+    p.back()
+    expect(p.state().runner!.n).toBe(2)
+    p.goTo(0)
+    p.back()
+    expect(p.state().runner!.n).toBe(0)
+    p.dispose()
+})
+
+test('dispose stops the timer and frees the session', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    const free = vi.spyOn(p.state().runner!, 'free')
+    p.play()
+    p.dispose()
+    expect(free).toHaveBeenCalledOnce()
+    expect(vi.getTimerCount()).toBe(0)
+})
+
+test('apply keeps the position under the new scenario', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    p.goTo(30)
+    p.apply({ ...seed7, run: { seed: 7, ops: 50 } })
+    expect(p.state().runner!.scenario.run.ops).toBe(50)
+    expect(p.state().runner!.n).toBe(30)
+    p.dispose()
+})
+
+test('feed cap', async () => {
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    p.goTo(249)
+    const events = lastEvents(p.state().runner!.steps, 200)
+    expect(events).toHaveLength(200)
+    expect(events.at(-1)!.event.kind).toBe('finished')
+    p.dispose()
+})

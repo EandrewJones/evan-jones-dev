@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { cn } from '~/lib/utils'
 import { type Speed, SPEEDS } from '~/widgets/sim/player'
 
@@ -44,6 +45,17 @@ export default function Transport({
     /** e.g. "Step 26 · 0.12 s"; shown when ready. */
     position?: string
 }) {
+    // Start disappears once the engine loads; if it had focus, hand focus to
+    // Next/Step so a keyboard user keeps their place.
+    const startFocused = useRef(false)
+    const nextRef = useRef<HTMLButtonElement>(null)
+    useEffect(() => {
+        if (status === 'ready' && startFocused.current) {
+            startFocused.current = false
+            nextRef.current?.focus()
+        }
+    }, [status])
+
     if (status !== 'ready') {
         return (
             <div className="flex min-h-10 flex-wrap items-center gap-3">
@@ -51,7 +63,10 @@ export default function Transport({
                     type="button"
                     className={cn(button, 'border-neon text-neon-core')}
                     disabled={status === 'loading'}
-                    onClick={onStart}
+                    onClick={() => {
+                        startFocused.current = true
+                        onStart()
+                    }}
                 >
                     {status === 'loading' ? 'Loading…' : startLabel}
                 </button>
@@ -82,6 +97,7 @@ export default function Transport({
                 ← {backLabel}
             </button>
             <button
+                ref={nextRef}
                 type="button"
                 className={button}
                 disabled={atEnd}

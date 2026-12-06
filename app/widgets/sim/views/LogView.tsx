@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { cn } from '~/lib/utils'
 import { shortKey } from '~/widgets/sim/describe'
 import type { Snapshot } from '~/widgets/sim/types'
@@ -17,8 +18,25 @@ export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
     const inflight =
         snapshot?.inflight.filter(r => r.class === 'log' && r.op === 'put') ??
         []
+    // Follow the newest slot: while the strip is scrolled to its right edge
+    // (the default), keep it there as slots arrive. A reader who scrolls
+    // back to older slots stays where they are until they scroll back.
+    const strip = useRef<HTMLDivElement>(null)
+    const pinned = useRef(true)
+    useLayoutEffect(() => {
+        const el = strip.current
+        if (el && pinned.current) el.scrollLeft = el.scrollWidth
+    })
     return (
-        <div className="overflow-x-auto">
+        <div
+            ref={strip}
+            className="overflow-x-auto"
+            onScroll={e => {
+                const el = e.currentTarget
+                pinned.current =
+                    el.scrollLeft + el.clientWidth >= el.scrollWidth - 8
+            }}
+        >
             <ol
                 aria-label="The log"
                 className="m-0 flex h-20 min-w-full list-none items-stretch gap-1.5 p-0 py-1"

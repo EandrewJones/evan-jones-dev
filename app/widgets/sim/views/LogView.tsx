@@ -27,7 +27,7 @@ export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
                     <li
                         key={slot.segment}
                         className={cn(
-                            'flex w-20 shrink-0 flex-col justify-between border p-1.5 text-xs',
+                            'flex w-24 shrink-0 flex-col justify-between border p-1.5 text-xs leading-tight',
                             slot.fence
                                 ? 'border-amber-300/70 bg-amber-300/10'
                                 : 'border-neon-2/60 bg-neon-2/10'
@@ -42,7 +42,7 @@ export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
                         <span>
                             epoch {slot.epoch}
                             {slot.writer_owner !== null &&
-                                ` · o${slot.writer_owner}`}
+                                `, o${slot.writer_owner}`}
                         </span>
                     </li>
                 ))}
@@ -50,7 +50,7 @@ export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
                     <li
                         key={`${r.owner}-${r.req}`}
                         className={cn(
-                            'flex w-20 shrink-0 flex-col justify-between border border-dashed border-input p-1.5 text-xs text-muted-foreground',
+                            'flex w-24 shrink-0 flex-col justify-between border border-dashed border-input p-1.5 text-xs leading-tight text-muted-foreground',
                             r.stale && 'opacity-50'
                         )}
                     >

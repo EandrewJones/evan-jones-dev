@@ -14,6 +14,9 @@ export const WIDGETS: Record<
     LazyExoticComponent<ComponentType<WidgetProps>>
 > = {
     'slot-rule': lazy(() => import('./SlotRule')),
+    'state-machine': lazy(() => import('./StateMachine')),
+    'sim-replay': lazy(() => import('./SimReplay')),
+    'sim-sandbox': lazy(() => import('./SimSandbox')),
 }
 
 /**
@@ -23,4 +26,7 @@ export const WIDGETS: Record<
  */
 export const WIDGET_MIN_HEIGHTS: Record<WidgetName, string> = {
     'slot-rule': 'min-h-[36rem] sm:min-h-[22rem]',
+    'state-machine': 'min-h-[83rem] sm:min-h-[60rem]',
+    'sim-replay': 'min-h-[48rem] sm:min-h-[48.5rem]',
+    'sim-sandbox': 'min-h-[114.5rem] sm:min-h-[84rem]',
 }

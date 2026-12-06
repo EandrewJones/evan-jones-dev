@@ -14,6 +14,7 @@ export const WIDGETS: Record<
     LazyExoticComponent<ComponentType<WidgetProps>>
 > = {
     'slot-rule': lazy(() => import('./SlotRule')),
+    'state-machine': lazy(() => import('./StateMachine')),
 }
 
 /**
@@ -23,4 +24,5 @@ export const WIDGETS: Record<
  */
 export const WIDGET_MIN_HEIGHTS: Record<WidgetName, string> = {
     'slot-rule': 'min-h-[36rem] sm:min-h-[22rem]',
+    'state-machine': 'min-h-[60rem] sm:min-h-[70rem]',
 }

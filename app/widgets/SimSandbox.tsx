@@ -10,6 +10,7 @@ import {
 } from '~/widgets/sim/describe'
 import { withAction, withForcedFault } from '~/widgets/sim/scenario'
 import {
+    actionsEnabled,
     cliCommand,
     DEFAULT_SETTINGS,
     type FaultRates,
@@ -69,12 +70,12 @@ export default function SimSandbox() {
     const n = runner?.n ?? 0
     const capped = hitStepCap(runner?.steps.at(-1))
     const scenario = runner?.scenario ?? settingsToScenario(settings)
-    const canAct = status === 'ready' && snapshot?.stage === 'main'
+    const canAct = actionsEnabled(status, snapshot)
 
     const change = (next: Settings) => {
         setSettings(next)
         setCopied(false)
-        player.reset(settingsToScenario(next))
+        void player.reset(settingsToScenario(next))
     }
     const rate = (key: keyof FaultRates, v: number) =>
         change({
@@ -193,9 +194,9 @@ export default function SimSandbox() {
                     playing={playing}
                     speed={speed}
                     onStart={() =>
-                        status === 'error'
+                        void (status === 'error'
                             ? player.reset(settingsToScenario(settings))
-                            : void player.start()
+                            : player.start())
                     }
                     startLabel={
                         status === 'error' && runner

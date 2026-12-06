@@ -116,3 +116,15 @@ test('load failure', async () => {
         loadSim('0.1', () => Promise.resolve(wrongSchema as never))
     ).rejects.toThrow(/version/)
 })
+
+test('free twice is harmless, and a rejected scenario leaves the runner usable', () => {
+    const runner = new SimRunner(nodeSim(), seed7)
+    runner.goTo(5)
+    expect(() =>
+        runner.withScenario({ ...seed7, run: { seed: 1e20 } })
+    ).toThrow()
+    runner.next()
+    expect(runner.n).toBe(6)
+    runner.free()
+    expect(() => runner.free()).not.toThrow()
+})

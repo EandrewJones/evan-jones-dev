@@ -17,6 +17,7 @@ export class SimRunner {
     private readonly mod: SimModule
     private session: Session
     private snap: Snapshot | undefined
+    private freed = false
 
     constructor(mod: SimModule, scenario: Scenario) {
         this.mod = mod
@@ -72,14 +73,27 @@ export class SimRunner {
      * Used after a crash, pause or forced fault is added to the scenario.
      */
     withScenario(scenario: Scenario): SimRunner {
-        const n = this.n
-        this.free()
+        // Build the new run first: if the engine rejects the scenario, this
+        // runner is still intact.
         const next = new SimRunner(this.mod, scenario)
-        next.goTo(n)
+        try {
+            next.goTo(this.n)
+        } catch (e) {
+            next.free()
+            throw e
+        }
+        this.free()
         return next
     }
 
+    /** Releases the session; safe to call more than once. */
     free(): void {
-        this.session.free()
+        if (this.freed) return
+        this.freed = true
+        try {
+            this.session.free()
+        } catch {
+            // A session that panicked may not free cleanly; drop it.
+        }
     }
 }

@@ -54,7 +54,9 @@ export function clampSettings(s: Settings): Settings {
     const fr = s.fault_rates
     return {
         ...s,
-        seed: Number.isFinite(s.seed) ? Math.max(0, Math.floor(s.seed)) : 0,
+        seed: Number.isFinite(s.seed)
+            ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(s.seed)))
+            : 0,
         ops: Number.isFinite(s.ops)
             ? Math.min(MAX_OPS, Math.max(1, Math.floor(s.ops)))
             : DEFAULT_SETTINGS.ops,
@@ -100,7 +102,25 @@ export function scenarioFile(s: Scenario): string {
     return JSON.stringify(JSON.parse(toEngineJson(s)), null, 2) + '\n'
 }
 
-/** The command that replays a saved `scenario.json`. */
+/** The command that replays a saved `scenario.json` in a cambiumdb checkout. */
 export function cliCommand(): string {
-    return 'cambiumdb-sim replay --scenario scenario.json'
+    return 'cargo run --release -p cambiumdb-sim -- replay --scenario scenario.json'
+}
+
+/**
+ * Whether crash and pause buttons work now. Not before the first step (an
+ * action at step 0 fires inside step 1, so nothing would change on screen
+ * and repeated presses would stack), and not after the main stage, where the
+ * engine ignores actions.
+ */
+export function actionsEnabled(
+    status: string,
+    snapshot: { n: number; stage: string } | undefined
+): boolean {
+    return (
+        status === 'ready' &&
+        !!snapshot &&
+        snapshot.n > 0 &&
+        snapshot.stage === 'main'
+    )
 }

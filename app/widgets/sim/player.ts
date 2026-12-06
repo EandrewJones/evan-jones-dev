@@ -42,6 +42,11 @@ export function createPlayer(
         timer = undefined
     }
 
+    const fail = (what: string) => {
+        stopTimer()
+        set({ status: 'error', playing: false, error: what })
+    }
+
     const goTo = (n: number) => {
         const r = st.runner
         if (!r || st.status !== 'ready') return
@@ -50,12 +55,9 @@ export function createPlayer(
         } catch {
             // A panic inside the engine (wasm `unreachable`): the session is
             // unusable, so stop here and say so.
-            stopTimer()
-            set({
-                status: 'error',
-                playing: false,
-                error: `The engine stopped with an internal error near step ${r.n + 1}. Reset to try again.`,
-            })
+            fail(
+                `The engine stopped with an internal error near step ${r.n + 1}. Reset to try again.`
+            )
             return
         }
         if (r.finished && st.playing) {
@@ -116,9 +118,15 @@ export function createPlayer(
 
         /** Swaps in `next` (an added action, say) at the same position. */
         apply(next: Scenario) {
-            scenario = next
-            if (st.runner && st.status === 'ready') {
-                set({ runner: st.runner.withScenario(next) })
+            if (!st.runner || st.status !== 'ready') return
+            try {
+                const runner = st.runner.withScenario(next)
+                scenario = next
+                set({ runner })
+            } catch {
+                fail(
+                    'The engine could not run that change. Reset to try again.'
+                )
             }
         },
 
@@ -126,21 +134,24 @@ export function createPlayer(
          * Restarts from step 0 with `next` (changed settings, or Reset after
          * an engine error).
          */
-        reset(next: Scenario) {
+        async reset(next: Scenario): Promise<void> {
             scenario = next
             stopTimer()
-            if (!mod) return
-            try {
-                st.runner?.free()
-            } catch {
-                // A session that panicked may not free cleanly; drop it.
+            if (!mod) {
+                // Never loaded (or the load failed): loading is the reset.
+                if (st.status === 'error') st = { ...st, status: 'idle' }
+                if (st.status === 'idle') return this.start()
+                return
             }
-            set({
-                status: 'ready',
-                error: undefined,
-                playing: false,
-                runner: new SimRunner(mod, next),
-            })
+            let runner: SimRunner
+            try {
+                runner = new SimRunner(mod, next)
+            } catch {
+                fail('The engine could not run these settings.')
+                return
+            }
+            st.runner?.free()
+            set({ status: 'ready', error: undefined, playing: false, runner })
         },
 
         /**

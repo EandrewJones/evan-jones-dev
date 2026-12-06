@@ -128,6 +128,9 @@ export function describeEvent(e: SimEvent): string {
                   ? 'stopped at the step cap; starting a final owner'
                   : 'stopped on a broken invariant; starting a final owner'
         case 'finished':
+            if (e.hit_step_cap) {
+                return 'finished at the step cap: the run never settled'
+            }
             return e.ok
                 ? 'finished: every invariant holds'
                 : 'finished with a broken invariant'

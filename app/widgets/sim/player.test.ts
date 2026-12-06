@@ -177,3 +177,32 @@ test('reset after an engine error starts a fresh run', async () => {
     expect(p.state().runner!.n).toBe(1)
     p.dispose()
 })
+
+test('after a failed load, reset (or Start) loads again', async () => {
+    let fail = true
+    const p = createPlayer(
+        () => (fail ? Promise.reject(new Error('offline')) : load()),
+        seed7,
+        () => {}
+    )
+    await p.start()
+    expect(p.state().status).toBe('error')
+    fail = false
+    await p.reset(seed7)
+    expect(p.state().status).toBe('ready')
+    p.step()
+    expect(p.state().runner!.n).toBe(1)
+    p.dispose()
+})
+
+test('a scenario the engine rejects becomes an error, and dispose stays quiet', async () => {
+    const bad = { ...seed7, run: { seed: 1e20 } }
+    const p = createPlayer(load, seed7, () => {})
+    await p.start()
+    p.goTo(10)
+    expect(() => p.apply(bad)).not.toThrow()
+    expect(p.state().status).toBe('error')
+    expect(() => p.reset(bad)).not.toThrow()
+    expect(p.state().status).toBe('error')
+    expect(() => p.dispose()).not.toThrow()
+})

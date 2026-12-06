@@ -116,5 +116,10 @@ test('a run stopped at the step cap says so, not that it found a bug', () => {
     const text = endSummary(runner.snapshot(), runner.steps.at(-1))
     expect(text).toMatch(/step cap/)
     expect(text).not.toMatch(/broken/)
+    const finished = runner.steps
+        .at(-1)!
+        .events.find(e => e.kind === 'finished')!
+    expect(describeEvent(finished)).toMatch(/step cap/)
+    expect(describeEvent(finished)).not.toMatch(/broken/)
     runner.free()
 })

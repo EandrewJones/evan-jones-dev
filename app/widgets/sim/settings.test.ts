@@ -3,6 +3,7 @@ import { endSummary } from '~/widgets/sim/describe'
 import { SimRunner } from '~/widgets/sim/runner'
 import { toEngineJson } from '~/widgets/sim/scenario'
 import {
+    actionsEnabled,
     clampSettings,
     cliCommand,
     DEFAULT_SETTINGS,
@@ -81,6 +82,9 @@ test('clampSettings keeps every field in range', () => {
     expect(c.fault_rates.transient).toBe(0)
     expect(clampSettings({ ...DEFAULT_SETTINGS, ops: 0 }).ops).toBe(1)
     expect(clampSettings({ ...DEFAULT_SETTINGS, seed: 12.9 }).seed).toBe(12)
+    expect(clampSettings({ ...DEFAULT_SETTINGS, seed: 1e21 }).seed).toBe(
+        Number.MAX_SAFE_INTEGER
+    )
 })
 
 test('every settings grid point builds a real session', () => {
@@ -131,5 +135,15 @@ test('scenario file and CLI command', () => {
         run: { seed: 7, max_steps: SANDBOX_MAX_STEPS },
         overrides: [],
     })
-    expect(cliCommand()).toBe('cambiumdb-sim replay --scenario scenario.json')
+    expect(cliCommand()).toBe(
+        'cargo run --release -p cambiumdb-sim -- replay --scenario scenario.json'
+    )
+})
+
+test('actions are offered only once the run has stepped, in its main stage', () => {
+    expect(actionsEnabled('ready', { n: 0, stage: 'main' })).toBe(false)
+    expect(actionsEnabled('ready', { n: 3, stage: 'main' })).toBe(true)
+    expect(actionsEnabled('ready', { n: 300, stage: 'final' })).toBe(false)
+    expect(actionsEnabled('error', { n: 3, stage: 'main' })).toBe(false)
+    expect(actionsEnabled('ready', undefined)).toBe(false)
 })

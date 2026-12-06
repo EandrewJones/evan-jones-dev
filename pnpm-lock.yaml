@@ -23,6 +23,9 @@ importers:
       '@shikijs/rehype':
         specifier: ^4.4.3
         version: 4.4.3
+      cambiumdb-wasm-0.1:
+        specifier: https://github.com/EandrewJones/cambiumdb/releases/download/wasm-v0.1.0/cambiumdb-wasm-0.1.0.tgz
+        version: cambiumdb-wasm@https://github.com/EandrewJones/cambiumdb/releases/download/wasm-v0.1.0/cambiumdb-wasm-0.1.0.tgz
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1766,6 +1769,10 @@ packages:
   bundle-name@4.1.1:
     resolution: {integrity: sha512-DdH81/zPLVS11EUgWq3tEu/xn+EzljlMYooDNdzWEnFha3R3NBMpMV1UqYIpjYHV/SgpFKMIX1Oh7o06SjM/oA==}
     engines: {node: '>=18'}
+
+  cambiumdb-wasm@https://github.com/EandrewJones/cambiumdb/releases/download/wasm-v0.1.0/cambiumdb-wasm-0.1.0.tgz:
+    resolution: {tarball: https://github.com/EandrewJones/cambiumdb/releases/download/wasm-v0.1.0/cambiumdb-wasm-0.1.0.tgz}
+    version: 0.1.0
 
   caniuse-lite@1.0.30001810:
     resolution: {integrity: sha512-TITQPUkaz+aVk5GL6NhOdwk1aEaNTSDPsGFWrTuhKGtjTF70jL/Oht2W4c6rXUe5fu7Ie19VIahAXHIIiWWNeg==}
@@ -4925,6 +4932,8 @@ snapshots:
   bundle-name@4.1.1:
     dependencies:
       run-applescript: 7.1.0
+
+  cambiumdb-wasm@https://github.com/EandrewJones/cambiumdb/releases/download/wasm-v0.1.0/cambiumdb-wasm-0.1.0.tgz: {}
 
   caniuse-lite@1.0.30001810: {}
 

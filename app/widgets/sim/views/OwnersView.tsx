@@ -25,6 +25,30 @@ function status(o: OwnerView): string {
     }
 }
 
+/** Crashed or closed owners kept in the table; older ones are counted. */
+const RECENT_GONE = 2
+
+/**
+ * The rows to show: every live or paused owner, and the last few crashed or
+ * closed ones (a high crash rate makes thousands). `hidden` counts the rest.
+ */
+export function visibleOwners(owners: readonly OwnerView[]): {
+    rows: OwnerView[]
+    hidden: number
+} {
+    const gone = owners.filter(
+        o => o.status.state === 'crashed' || o.status.state === 'closed'
+    )
+    const keep = new Set([
+        ...owners.filter(o => !gone.includes(o)),
+        ...gone.slice(-RECENT_GONE),
+    ])
+    return {
+        rows: owners.filter(o => keep.has(o)),
+        hidden: owners.length - keep.size,
+    }
+}
+
 /**
  * Each owner's epoch and state, and optionally the state machine with the
  * live owners' phases lit.
@@ -37,6 +61,7 @@ export default function OwnersView({
     diagram?: boolean
 }) {
     const owners = snapshot?.owners ?? []
+    const { rows, hidden } = visibleOwners(owners)
     const lit: StateId[] = owners
         .filter(o => o.status.state === 'live' || o.status.state === 'closed')
         .flatMap(o => nodesForPhase(o.phase))
@@ -61,7 +86,18 @@ export default function OwnersView({
                             </td>
                         </tr>
                     )}
-                    {owners.map(o => (
+                    {hidden > 0 && (
+                        <tr className="border-t">
+                            <td
+                                colSpan={3}
+                                className="py-1 text-muted-foreground"
+                            >
+                                {hidden} earlier owner{hidden === 1 ? '' : 's'}{' '}
+                                crashed or closed
+                            </td>
+                        </tr>
+                    )}
+                    {rows.map(o => (
                         <tr key={o.owner} className="border-t">
                             <td className="py-1 pr-3">
                                 {o.owner}

@@ -8,7 +8,12 @@ import type { Snapshot } from '~/widgets/sim/types'
  * cells. With no snapshot (before Start) it is an empty strip of the same
  * height.
  */
+/** Log slots drawn; earlier ones are counted in a leading cell. */
+export const LOG_SLOTS_SHOWN = 30
+
 export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
+    const log = snapshot?.log ?? []
+    const earlier = Math.max(0, log.length - LOG_SLOTS_SHOWN)
     const inflight =
         snapshot?.inflight.filter(r => r.class === 'log' && r.op === 'put') ??
         []
@@ -18,12 +23,17 @@ export default function LogView({ snapshot }: { snapshot?: Snapshot }) {
                 aria-label="The log"
                 className="m-0 flex h-20 min-w-full list-none items-stretch gap-1.5 p-0 py-1"
             >
-                {!snapshot?.log.length && !inflight.length && (
+                {earlier > 0 && (
+                    <li className="flex w-24 shrink-0 items-center border border-dashed border-input p-1.5 text-xs text-muted-foreground">
+                        log/1 to log/{earlier}
+                    </li>
+                )}
+                {!log.length && !inflight.length && (
                     <li className="flex items-center text-xs text-muted-foreground">
                         The log is empty.
                     </li>
                 )}
-                {snapshot?.log.map(slot => (
+                {log.slice(earlier).map(slot => (
                     <li
                         key={slot.segment}
                         className={cn(

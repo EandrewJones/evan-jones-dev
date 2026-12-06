@@ -103,3 +103,18 @@ test('end summary of a clean run says it finished', () => {
     expect(endSummary(runner.snapshot())).toMatch(/finished/i)
     runner.free()
 })
+
+test('a run stopped at the step cap says so, not that it found a bug', () => {
+    const runner = new SimRunner(nodeSim(), {
+        sim: '0.1',
+        schema: 1,
+        run: { seed: 7, crash_rate: 0.2, max_steps: 2000 },
+        overrides: [],
+    })
+    runner.goTo(3000)
+    expect(runner.finished).toBe(true)
+    const text = endSummary(runner.snapshot(), runner.steps.at(-1))
+    expect(text).toMatch(/step cap/)
+    expect(text).not.toMatch(/broken/)
+    runner.free()
+})

@@ -102,7 +102,7 @@ export default function SimReplay({ props }: WidgetProps) {
                 <OwnersView snapshot={snapshot} diagram />
                 {runner?.finished && snapshot && (
                     <p className="m-0 text-sm text-neon-2">
-                        {endSummary(snapshot)}
+                        {endSummary(snapshot, runner.steps.at(-1))}
                     </p>
                 )}
                 <details>

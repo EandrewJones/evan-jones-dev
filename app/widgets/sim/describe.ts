@@ -2,7 +2,7 @@
 // against cambiumdb at tag wasm-v0.1.0 (commit 9327947): event meanings in
 // crates/sim/src/stepping/event.rs, invariants in section 5.7 of
 // docs/superpowers/specs/2026-11-29-log-engine-slice-1-design.md.
-import type { FaultName, SimEvent, Snapshot } from '~/widgets/sim/types'
+import type { FaultName, SimEvent, Snapshot, Step } from '~/widgets/sim/types'
 
 /** `ns/sim/log/00000000000000000002` → `log/2`. */
 export function shortKey(key: string): string {
@@ -163,8 +163,20 @@ export const INVARIANTS: { id: number; text: string }[] = [
     { id: 10, text: 'Storage behaved as the contract says.' },
 ]
 
-/** One sentence on where the run stands. */
-export function endSummary(s: Snapshot): string {
+/** Whether `last` (a run's final step) says it stopped at the step cap. */
+export function hitStepCap(last?: Step): boolean {
+    return !!last?.events.some(e => e.kind === 'finished' && e.hit_step_cap)
+}
+
+/**
+ * One sentence on where the run stands. `last` is the run's latest step: at
+ * the step cap the engine reports invariant 9 (outcomes left unresolved) as
+ * broken, which here reads as what it is, a run that never settled.
+ */
+export function endSummary(s: Snapshot, last?: Step): string {
+    if (hitStepCap(last)) {
+        return `Stopped at the step cap after ${s.sim_step.toLocaleString('en-US')} engine steps: the run never settled, so the end check can't vouch for the unresolved ops (invariant 9).`
+    }
     const end = s.invariants.end
     if (end.state === 'violated') {
         return `Finished, but invariant ${end.id} is broken: ${end.detail}`

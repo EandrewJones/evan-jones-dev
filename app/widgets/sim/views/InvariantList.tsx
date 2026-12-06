@@ -2,10 +2,12 @@ import { cn } from '~/lib/utils'
 import { INVARIANTS } from '~/widgets/sim/describe'
 import type { Snapshot } from '~/widgets/sim/types'
 
-type Mark = 'holds' | 'broken' | 'pending'
+type Mark = 'holds' | 'broken' | 'pending' | 'unsettled'
 
-function mark(id: number, s?: Snapshot): Mark {
+function mark(id: number, s: Snapshot | undefined, capped: boolean): Mark {
     if (!s) return 'pending'
+    // At the step cap the end check reports 9; the run just never settled.
+    if (capped) return id === 9 ? 'unsettled' : 'pending'
     if (s.invariants.per_step?.id === id) return 'broken'
     const end = s.invariants.end
     if (end.state === 'violated') return end.id === id ? 'broken' : 'pending'
@@ -20,14 +22,21 @@ const MARKS: Record<Mark, { label: string; className: string }> = {
         label: 'checked at the end',
         className: 'text-muted-foreground',
     },
+    unsettled: { label: 'not settled', className: 'text-amber-300' },
 }
 
 /** The ten invariants and whether each held. */
-export default function InvariantList({ snapshot }: { snapshot?: Snapshot }) {
+export default function InvariantList({
+    snapshot,
+    capped = false,
+}: {
+    snapshot?: Snapshot
+    capped?: boolean
+}) {
     return (
         <ol className="m-0 grid list-none gap-1 p-0 text-xs">
             {INVARIANTS.map(inv => {
-                const m = MARKS[mark(inv.id, snapshot)]
+                const m = MARKS[mark(inv.id, snapshot, capped)]
                 return (
                     <li
                         key={inv.id}

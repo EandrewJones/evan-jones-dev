@@ -28,6 +28,7 @@ export function createPlayer(
 ) {
     let st: PlayerState = { status: 'idle', playing: false, speed: 1 }
     let timer: ReturnType<typeof setInterval> | undefined
+    let mod: SimModule | undefined
     // Bumped by dispose(), so a load that finishes afterwards is dropped.
     let generation = 0
 
@@ -43,8 +44,20 @@ export function createPlayer(
 
     const goTo = (n: number) => {
         const r = st.runner
-        if (!r) return
-        r.goTo(n)
+        if (!r || st.status !== 'ready') return
+        try {
+            r.goTo(n)
+        } catch {
+            // A panic inside the engine (wasm `unreachable`): the session is
+            // unusable, so stop here and say so.
+            stopTimer()
+            set({
+                status: 'error',
+                playing: false,
+                error: `The engine stopped with an internal error near step ${r.n + 1}. Reset to try again.`,
+            })
+            return
+        }
         if (r.finished && st.playing) {
             stopTimer()
             set({ playing: false })
@@ -61,9 +74,13 @@ export function createPlayer(
             const gen = generation
             set({ status: 'loading', error: undefined })
             try {
-                const mod = await load()
+                const loaded = await load()
                 if (gen !== generation) return
-                set({ status: 'ready', runner: new SimRunner(mod, scenario) })
+                mod = loaded
+                set({
+                    status: 'ready',
+                    runner: new SimRunner(loaded, scenario),
+                })
             } catch (e) {
                 if (gen !== generation) return
                 set({
@@ -100,18 +117,30 @@ export function createPlayer(
         /** Swaps in `next` (an added action, say) at the same position. */
         apply(next: Scenario) {
             scenario = next
-            if (st.runner) set({ runner: st.runner.withScenario(next) })
+            if (st.runner && st.status === 'ready') {
+                set({ runner: st.runner.withScenario(next) })
+            }
         },
 
-        /** Restarts from step 0 with `next` (changed sandbox settings). */
+        /**
+         * Restarts from step 0 with `next` (changed settings, or Reset after
+         * an engine error).
+         */
         reset(next: Scenario) {
             scenario = next
             stopTimer()
-            if (!st.runner) return
-            const old = st.runner
-            const runner = old.withScenario(next)
-            runner.goTo(0)
-            set({ runner, playing: false })
+            if (!mod) return
+            try {
+                st.runner?.free()
+            } catch {
+                // A session that panicked may not free cleanly; drop it.
+            }
+            set({
+                status: 'ready',
+                error: undefined,
+                playing: false,
+                runner: new SimRunner(mod, next),
+            })
         },
 
         /**

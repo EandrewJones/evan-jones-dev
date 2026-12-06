@@ -100,3 +100,80 @@ test('feed cap', async () => {
     expect(events.at(-1)!.event.kind).toBe('finished')
     p.dispose()
 })
+
+test('an engine panic becomes an error, not an exception', async () => {
+    const broken = {
+        schema_version: () => 1,
+        SimSession: class {
+            step(): string {
+                throw new Error('unreachable')
+            }
+            step_n(): string {
+                throw new Error('unreachable')
+            }
+            run_until(): string {
+                throw new Error('unreachable')
+            }
+            snapshot(): string {
+                return '{}'
+            }
+            free() {}
+        },
+    }
+    const p = createPlayer(
+        () => Promise.resolve(broken),
+        seed7,
+        () => {}
+    )
+    await p.start()
+    p.setSpeed(4)
+    p.play()
+    expect(() => vi.advanceTimersByTime(TICK_MS)).not.toThrow()
+    expect(p.state().status).toBe('error')
+    expect(p.state().error).toMatch(/engine stopped/)
+    expect(p.state().playing).toBe(false)
+    expect(vi.getTimerCount()).toBe(0)
+    p.dispose()
+})
+
+test('reset after an engine error starts a fresh run', async () => {
+    let calls = 0
+    const flaky = {
+        schema_version: () => 1,
+        SimSession: class {
+            private inner: ReturnType<typeof nodeSim>['SimSession']['prototype']
+            constructor(json: string) {
+                this.inner = new (nodeSim().SimSession)(json)
+            }
+            step() {
+                return this.inner.step()
+            }
+            step_n(n: number): string {
+                if (calls++ === 0) throw new Error('unreachable')
+                return this.inner.step_n(n)
+            }
+            run_until(stop: string, budget: number) {
+                return this.inner.run_until(stop, budget)
+            }
+            snapshot() {
+                return this.inner.snapshot()
+            }
+            free() {
+                this.inner.free()
+            }
+        },
+    }
+    const p = createPlayer(
+        () => Promise.resolve(flaky),
+        seed7,
+        () => {}
+    )
+    await p.start()
+    p.step()
+    expect(p.state().status).toBe('error')
+    p.reset(seed7)
+    expect(p.state().status).toBe('ready')
+    p.step()
+    expect(p.state().runner!.n).toBe(1)
+    p.dispose()
+})

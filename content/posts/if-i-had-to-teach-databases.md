@@ -27,7 +27,7 @@ I'd start with the elements. Nearly every database is built from the same seven,
 | Post | Element                                                           | Question it answers                             |
 | ---- | ----------------------------------------------------------------- | ----------------------------------------------- |
 | 2    | [Data model and operations](/blog/what-can-you-store-and-ask-for) | What can you store and ask for?                 |
-| 3    | [Durable storage](/blog/where-do-bytes-survive-a-crash)           | Where do bytes survive a crash?                 |
+| 3    | [Durable storage](/blog/how-do-bytes-survive-a-crash)             | How do bytes survive a crash?                   |
 | 4    | The log                                                           | In what order did things happen?                |
 | 5    | Indexes                                                           | How do you find things fast?                    |
 | 6    | Commit and concurrency control                                    | Who wins when writes collide?                   |

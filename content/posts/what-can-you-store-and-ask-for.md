@@ -92,4 +92,4 @@ There's no checklist that picks a data model for you, but there is a habit, and 
 
 You'll still get it wrong in places, because the business will change its mind about what's true and you'll learn more about the "world". The point of designing it twice isn't to get it perfect. It's to get it a little more right, and in the data model, a little more right compounds for as long as the business runs on it.
 
-Whatever model you pick, it's a set of promises: this shape, these rules, these questions answered. None of them are worth much if the data disappears when the process does, and our toy database still lives entirely in memory. That's where [Part 3](/blog/where-do-bytes-survive-a-crash) picks up: where do bytes go to survive a crash?
+Whatever model you pick, it's a set of promises: this shape, these rules, these questions answered. None of them are worth much if the data disappears when the process does, and our toy database still lives entirely in memory. That's where [Part 3](/blog/how-do-bytes-survive-a-crash) picks up: how do bytes survive a crash?

@@ -1,10 +1,10 @@
 ---
-title: "Where Do Bytes Survive a Crash?"
+title: "How Do Bytes Survive a Crash?"
 description: "Part 3 of What Makes Up a Database: what durable means, the caches between write() and the disk, half-written pages, and when to say done."
 publishedAt: "2026-12-13"
 series: "What Makes Up a Database"
 seriesPart: 3
-image: "/images/content/where-do-bytes-survive-a-crash-cover.png"
+image: "/images/content/how-do-bytes-survive-a-crash-cover.png"
 categories:
   - "Databases"
   - "Distributed Systems"
@@ -74,7 +74,7 @@ That's a real answer, and as Part 1 mentioned, a database like RisingWave builds
 
 ## So where does this leave us?
 
-So where do bytes survive a crash? Only in storage that keeps them without power, and only once the database has made sure they got there, which it does by knowing which layer its bytes are in, forcing them down, and always having a complete copy to fall back on. Look again at how SQLite and Postgres kept the last part of that promise, though. Both of them, before touching the real data, wrote something somewhere else first, flushed it, and only then made the change.
+So how do bytes survive a crash? They have to reach storage that keeps them without power, and the database has to make sure they got there, which it does by knowing which layer its bytes are in, forcing them down, and always having a complete copy to fall back on. Look again at how SQLite and Postgres kept the last part of that promise, though. Both of them, before touching the real data, wrote something somewhere else first, flushed it, and only then made the change.
 
 They also both copied whole pages to do it, even when the change was a single tour booking. Postgres does that only for the first change to a page after a checkpoint; after that, its write-ahead log records just the change. Take that idea all the way, and the "somewhere else" stops being a safety copy and becomes the main structure: every change, written down in order on the end of a file, and flushed before anything else is touched. That's the log, and Part 4 asks the question it answers: in what order did things happen?
 

@@ -24,15 +24,15 @@ So this series is me pretending I've been handed that class. Which raises the ob
 
 I'd start with the elements. Nearly every database is built from the same seven, each one there to answer a single question. A single-machine database like SQLite stops at six; the seventh only shows up once there's more than one machine.
 
-| Post | Element                                                           | Question it answers                             |
-| ---- | ----------------------------------------------------------------- | ----------------------------------------------- |
-| 2    | [Data model and operations](/blog/what-can-you-store-and-ask-for) | What can you store and ask for?                 |
-| 3    | [Durable storage](/blog/how-do-bytes-survive-a-crash)             | How do bytes survive a crash?                   |
-| 4    | [The log](/blog/in-what-order-did-things-happen)                  | In what order did things happen?                |
-| 5    | Indexes                                                           | How do you find things fast?                    |
-| 6    | Commit and concurrency control                                    | Who wins when writes collide?                   |
-| 7    | Recovery                                                          | How do you get back to the truth after a crash? |
-| 8    | Ownership and replication                                         | What changes with more than one machine?        |
+| Post | Element                                                                    | Question it answers                             |
+| ---- | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| 2    | [Data model and operations](/blog/what-can-you-store-and-ask-for)          | What can you store and ask for?                 |
+| 3    | [Durable storage](/blog/how-do-bytes-survive-a-crash)                      | How do bytes survive a crash?                   |
+| 4    | [The log](/blog/in-what-order-did-things-happen)                           | In what order did things happen?                |
+| 5    | [Indexes](/blog/how-do-you-find-things-fast)                               | How do you find things fast?                    |
+| 6    | [Commit and concurrency control](/blog/who-wins-when-writes-collide)       | Who wins when writes collide?                   |
+| 7    | [Recovery](/blog/how-do-you-get-back-to-the-truth-after-a-crash)           | How do you get back to the truth after a crash? |
+| 8    | [Ownership and replication](/blog/what-changes-with-more-than-one-machine) | What changes with more than one machine?        |
 
 Each element gets its own post, in this order, and I'll link them here as they go up. The order isn't arbitrary: each element exists because the one before it leaves something broken, and in a real database a single write leans on nearly all of them at once.
 

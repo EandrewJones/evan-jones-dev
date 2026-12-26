@@ -1,7 +1,7 @@
 ---
 title: "In What Order Did Things Happen?"
 description: "Part 4 of What Makes Up a Database: what a log is, why its order beats the clock, why it's written first, and what keeping one costs."
-publishedAt: "2026-12-25"
+publishedAt: "2026-12-26"
 series: "What Makes Up a Database"
 seriesPart: 4
 image: "/images/content/in-what-order-did-things-happen-cover.png"

@@ -84,7 +84,7 @@ But the buyer who saved that home doesn't care much about the current price. The
 
 [Kafka](https://kafka.apache.org/intro) is built on that second answer. Its unit is an event, which "records the fact that 'something happened,'" and events are appended to a topic and read back in order, each reader keeping its own place as an offset, "just a single integer" ([design docs](https://kafka.apache.org/44/design/design/)). An alerts service reads every price drop and tells the buyers who saved that home; the search page reads the same events to keep its listings current; and either one can "deliberately rewind back to an old offset and re-consume data" after a bug. What Kafka won't do is tell you which three-bedroom homes in Austin are under $600,000 right now. For that, someone has to read the events and build the current state somewhere else.
 
-State and history aren't rivals, and plenty of databases keep both: Postgres, from Part 1, answers queries from its tables and writes every change to its log first. That log gets its own post (Part 4).
+State and history aren't rivals, and plenty of databases keep both: Postgres, from Part 1, answers queries from its tables and writes every change to its log first. That log gets its own post ([Part 4](/blog/in-what-order-did-things-happen)).
 
 ## So how do you choose?
 
